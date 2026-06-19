@@ -1,6 +1,6 @@
 import { format, isSameDay, subDays } from "date-fns";
-import { vi } from "date-fns/locale";
 import { toZonedTime } from "date-fns-tz";
+import { vi } from "date-fns/locale";
 import { useMemo, useState } from "react";
 import { CATEGORIES } from "../constants/categories";
 import { APP_TIME_ZONE } from "../constants/date";
@@ -32,10 +32,10 @@ export const useDashboard = () => {
 
         return total > 0
           ? {
-              ...cat,
-              total,
-              percentage: (total / summary.expense) * 100,
-            }
+            ...cat,
+            total,
+            percentage: (total / summary.expense) * 100,
+          }
           : null;
       })
       .filter((item): item is CategoryStat => item !== null)
@@ -44,7 +44,7 @@ export const useDashboard = () => {
 
   const weeklySpending = useMemo(() => {
     const today = toZonedTime(new Date(), APP_TIME_ZONE);
-    
+
     const last7Days = Array.from({ length: 7 }, (_, i) => {
       const date = subDays(today, 6 - i);
       return {
@@ -56,7 +56,7 @@ export const useDashboard = () => {
 
     transactions.forEach((t) => {
       if (t.type === ETransactionType.EXPENSE) {
-        const transDate = toZonedTime(new Date(t.date), APP_TIME_ZONE);
+        const transDate = toZonedTime(new Date(t.transactionDate), APP_TIME_ZONE);
         last7Days.forEach((day) => {
           if (isSameDay(transDate, day.date)) {
             day.amount += t.amount;

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CATEGORIES } from "../constants/categories";
 import { COLORS, RADIUS, SPACING } from "../constants/theme";
 import { ETransactionType, Transaction } from "../types";
-import { formatCurrency, formatDate } from "../utils";
+import { formatCurrency, formatFullDateTime } from "../utils";
 import { Icon } from "./Icon";
 
 interface TransactionItemProps {
@@ -16,7 +16,7 @@ export const TransactionItem = ({
   onPress,
 }: TransactionItemProps) => {
   const category =
-    CATEGORIES.find((c) => c.id === transaction.categoryId) || CATEGORIES[7];
+    transaction.category || CATEGORIES.find((c) => c.id === transaction.categoryId) || CATEGORIES[7];
   const isExpense = transaction.type === ETransactionType.EXPENSE;
 
   return (
@@ -52,7 +52,7 @@ export const TransactionItem = ({
             {transaction.note || "Không có ghi chú"}
           </Text>
           <Text style={styles.date}>
-            {formatDate(transaction.date, "dd/MM, HH:mm")}
+            {formatFullDateTime(transaction.transactionDate)}
           </Text>
         </View>
       </View>

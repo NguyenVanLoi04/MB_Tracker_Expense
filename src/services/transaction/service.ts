@@ -13,15 +13,23 @@ import {
 import { Summary } from "../../types";
 import axiosInstance from "../axios";
 
-export const getTransactions = () => {
+export const getTransactions = (params?: Record<string, any>) => {
   return axiosInstance.get<
     unknown,
     INestResponseWithPagination<ITransaction[]>
-  >(API_TRANSACTIONS);
+  >(API_TRANSACTIONS, { params });
 };
 
 export const createTransaction = (data: ITransactionCreate) => {
   return axiosInstance.post(API_TRANSACTIONS, data);
+};
+
+export const updateTransaction = (id: string, data: ITransactionCreate) => {
+  return axiosInstance.put(`${API_TRANSACTIONS}/${id}`, data);
+};
+
+export const deleteTransaction = (id: string) => {
+  return axiosInstance.delete(`${API_TRANSACTIONS}/${id}`);
 };
 
 export const getTransactionSummary = () => {

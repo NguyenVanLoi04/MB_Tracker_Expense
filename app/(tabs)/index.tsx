@@ -1,11 +1,11 @@
+import { useRouter } from "expo-router";
 import React from "react";
 import {
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import Animated, {
   FadeIn,
@@ -14,7 +14,6 @@ import Animated, {
   ZoomIn,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Toast from "react-native-toast-message";
 import { AddTransactionModal } from "../../src/components/AddTransactionModal";
 import { HomeHeader } from "../../src/components/home/HomeHeader";
 import { Icon } from "../../src/components/Icon";
@@ -23,10 +22,10 @@ import { SummaryCard } from "../../src/components/SummaryCard";
 import { TransactionDetailModal } from "../../src/components/TransactionDetailModal";
 import { TransactionItem } from "../../src/components/TransactionItem";
 import { COLORS, RADIUS, SHADOWS, SPACING } from "../../src/constants/theme";
+import { useGetListTransaction } from "../../src/hooks/transaction/useGetListTransaction";
 import { useDashboard } from "../../src/hooks/useDashboard";
 import { Transaction } from "../../src/types";
 import { formatCurrency } from "../../src/utils";
-
 export default function DashboardScreen() {
   const {
     summary,
@@ -41,6 +40,24 @@ export default function DashboardScreen() {
     weeklySpending,
   } = useDashboard();
 
+  const router = useRouter();
+
+  const { data: transactionResponse } = useGetListTransaction({
+    page: 1,
+    limit: 20,
+  });
+
+  const displayTransactions = Array.isArray(transactionResponse?.data)
+    ? transactionResponse.data.map((item: any) => ({
+      id: item.id.toString(),
+      amount: item.amount,
+      categoryId: item.category?.id || 1,
+      note: item.note,
+      transactionDate: item.transactionDate,
+      type: item.type,
+      category: item.category,
+    }))
+    : recentTransactions;
   const handleTransactionPress = (transaction: Transaction) => {
     setSelectedTransaction(transaction);
     setDetailVisible(true);
@@ -90,12 +107,12 @@ export default function DashboardScreen() {
         <Animated.View entering={FadeIn.delay(600)} layout={Layout.springify()}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Giao dịch gần đây</Text>
-            <TouchableOpacity>
-              <Text style={styles.seeAll}>Tất cả</Text>
+            <TouchableOpacity onPress={() => router.push("/explore")}>
+              <Text style={styles.seeAll} >Tất cả</Text>
             </TouchableOpacity>
           </View>
 
-          {recentTransactions.length === 0 ? (
+          {displayTransactions.length === 0 ? (
             <View style={styles.emptyContainer}>
               <View style={styles.emptyIconContainer}>
                 <Icon name="receipt" size={48} color={COLORS.gray[300]} />
@@ -107,7 +124,7 @@ export default function DashboardScreen() {
             </View>
           ) : (
             <View style={styles.transactionList}>
-              {recentTransactions.map((item, index) => (
+              {displayTransactions.map((item: any, index: number) => (
                 <Animated.View
                   key={item.id}
                   entering={FadeInDown.delay(700 + index * 100)}

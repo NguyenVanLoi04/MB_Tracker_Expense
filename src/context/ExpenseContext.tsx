@@ -1,7 +1,10 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { createContext, useContext, useMemo } from "react";
 import { useCreateTransaction } from "../hooks/transaction/useCreateTransaction";
+import { useDeleteTransaction } from "../hooks/transaction/useDeleteTransaction";
 import { useGetListTransaction } from "../hooks/transaction/useGetListTransaction";
 import { useGetSummary } from "../hooks/transaction/useGetSummary";
+import { useUpdateTransaction } from "../hooks/transaction/useUpdateTransaction";
+import { showToast } from "../services/toast";
 import { Summary, Transaction } from "../types";
 
 interface ExpenseContextType {
@@ -19,27 +22,49 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
 
-  const { data: apiResponse, isLoading } = useGetListTransaction();
-  const { data: summaryResponse } = useGetSummary();
+  const { data: apiResponse, isLoading, refetch: refetchTransactions } = useGetListTransaction();
+  const { data: summaryResponse, refetch: refetchSummary } = useGetSummary();
+
+  const handleSuccess = (message: string) => {
+
+    // Thêm delay nhỏ để backend kịp commit dữ liệu giao dịch mới vào Database trước khi tính toán lại Summary
+    setTimeout(() => {
+      showToast.success("Thành công", message);
+      refetchTransactions();
+      refetchSummary();
+    }, 500);
+  };
+
+  const handleError = (message: string) => {
+    showToast.error("Thất bại", message);
+  };
+
   const createMutation = useCreateTransaction({
-    onSuccess: () => {
-      console.log("Transaction created successfully");
-    },
-    onError: () => {
-      console.log("Transaction creation failed");
-    },
+    onSuccess: () => handleSuccess("Thêm giao dịch thành công!"),
+    onError: () => handleError("Thêm giao dịch thất bại!"),
+  });
+
+  const updateMutation = useUpdateTransaction({
+    onSuccess: () => handleSuccess("Cập nhật giao dịch thành công!"),
+    onError: () => handleError("Cập nhật giao dịch thất bại!"),
+  });
+
+  const deleteMutation = useDeleteTransaction({
+    onSuccess: () => handleSuccess("Xóa giao dịch thành công!"),
+    onError: () => handleError("Xóa giao dịch thất bại!"),
   });
 
   const transactions: Transaction[] = useMemo(() => {
     const items = apiResponse?.data || [];
 
-    return items.map((apiItem) => ({
+    return items.map((apiItem: any) => ({
       id: apiItem.id.toString(),
       amount: apiItem.amount,
       categoryId: apiItem.category?.id || 1,
       note: apiItem.note,
-      date: apiItem.transactionDate,
+      transactionDate: apiItem.transactionDate,
       type: apiItem.type,
+      category: apiItem.category,
     }));
   }, [apiResponse]);
 
@@ -48,21 +73,45 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
       amount: data.amount,
       categoryId: data.categoryId,
       note: data.note,
-      date: data.date,
+      transactionDate: data.transactionDate,
       type: data.type,
     });
   };
 
   const deleteTransaction = async (id: string) => {
-    console.warn("Chưa gọi hàm xoá cho ID trên API:", id);
+    await deleteMutation.mutateAsync(id);
   };
 
   const updateTransaction = async (data: Transaction) => {
-    console.warn("Chưa gọi hàm cập nhật trên API cho:", data);
+    await updateMutation.mutateAsync({
+      id: data.id,
+      data: {
+        amount: data.amount,
+        categoryId: data.categoryId,
+        note: data.note,
+        transactionDate: data.transactionDate,
+        type: data.type,
+      },
+    });
   };
 
   const summary = useMemo(() => {
-    return summaryResponse?.data || { balance: 0, income: 0, expense: 0 };
+    let income = 0;
+    let expense = 0;
+
+    const dataArray = summaryResponse || [];
+    if (Array.isArray(dataArray)) {
+      dataArray.forEach((item: any) => {
+        if (item?.type?.toUpperCase() === "INCOME") income += Number(item.totalAmount);
+        if (item?.type?.toUpperCase() === "EXPENSE") expense += Number(item.totalAmount);
+      });
+    }
+
+    return {
+      balance: income - expense,
+      income,
+      expense,
+    };
   }, [summaryResponse]);
 
   // Trả về Provider chứa mọi trạng thái

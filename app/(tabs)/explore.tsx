@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
@@ -19,16 +20,35 @@ import { Icon } from "../../src/components/Icon";
 import { TransactionDetailModal } from "../../src/components/TransactionDetailModal";
 import { TransactionItem } from "../../src/components/TransactionItem";
 import { COLORS, RADIUS, SPACING } from "../../src/constants/theme";
-import { useExpense } from "../../src/context/ExpenseContext";
+import { useGetInfiniteTransactions } from "../../src/hooks/transaction/useGetInfiniteTransactions";
 import { ETransactionType, Transaction } from "../../src/types";
 
 export default function HistoryScreen() {
-  const { transactions } = useExpense();
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<"all" | ETransactionType>("all");
   const [selectedTransaction, setSelectedTransaction] =
     useState<Transaction | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
+
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useGetInfiniteTransactions({
+    limit: 15,
+    search: search !== "" ? search : undefined,
+    type: filterType,
+  });
+
+  const transactions = useMemo(() => {
+    if (!data) return [];
+    const items = data.pages.flatMap((page) => page.data || []);
+    return items.map((apiItem: any) => ({
+      id: apiItem.id.toString(),
+      amount: apiItem.amount,
+      categoryId: apiItem.category?.id || 1,
+      note: apiItem.note,
+      transactionDate: apiItem.transactionDate,
+      type: apiItem.type,
+      category: apiItem.category,
+    }));
+  }, [data]);
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
@@ -117,6 +137,17 @@ export default function HistoryScreen() {
           )}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage) {
+              fetchNextPage();
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <ActivityIndicator size="small" color={COLORS.primary} style={{ margin: SPACING.md }} />
+            ) : null
+          }
         />
       )}
 

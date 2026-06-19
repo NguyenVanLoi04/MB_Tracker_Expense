@@ -12,7 +12,7 @@ export interface ITransactionCreate {
   amount: number;
   categoryId: number;
   note: string;
-  date: string;
+  transactionDate: string;
   type: ETransactionType;
 }
 

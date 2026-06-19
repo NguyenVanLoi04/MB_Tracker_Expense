@@ -5,6 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 export const useGetSummary = () => {
   return useQuery({
     queryKey: [QUERY_KEYS.SUMMARY],
-    queryFn: getTransactionSummary,
+    queryFn: () => getTransactionSummary().then((res: any) => res.data || res),
   });
 };

@@ -58,7 +58,7 @@ const LiquidBackground = () => {
       -1,
       true
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const styleBlob1 = useAnimatedStyle(() => ({
@@ -95,6 +95,9 @@ const LiquidBackground = () => {
 };
 
 export const SummaryCard = ({ balance, income, expense }: SummaryCardProps) => {
+  console.log("balance", balance);
+  console.log("income", income);
+  console.log("expense", expense);
   return (
     <View style={styles.container}>
       <View style={styles.mainCard}>

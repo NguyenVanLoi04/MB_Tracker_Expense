@@ -9,8 +9,9 @@ export interface Transaction {
   amount: number;
   categoryId: number;
   note: string;
-  date: string;
+  transactionDate: string;
   type: TransactionType;
+  category?: Category;
 }
 
 export interface Summary {

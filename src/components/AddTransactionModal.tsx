@@ -163,7 +163,7 @@ export const AddTransactionModal = ({
         amount: amountNum,
         categoryId: data.categoryId,
         note: data.note,
-        date: new Date().toISOString(),
+        transactionDate: new Date().toISOString(),
         type: data.type,
       });
     }
@@ -198,7 +198,7 @@ export const AddTransactionModal = ({
             contentContainerStyle={styles.scrollContent}
           >
             {!isEditing && (
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={styles.scanBanner}
                 onPress={() => setShowSourceModal(true)}
                 disabled={isScanning}
