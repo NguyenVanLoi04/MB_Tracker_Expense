@@ -80,7 +80,7 @@ export default function LoginScreen() {
   });
 
   const onLogin = (data: ILoginFormValues) => {
-    console.log("Login data:", data);
+    delete data.rememberMe
     login(data);
   };
 

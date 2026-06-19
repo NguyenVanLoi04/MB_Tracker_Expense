@@ -1,9 +1,12 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -18,21 +21,46 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import * as z from "zod";
 import { Icon } from "../src/components/Icon";
 import { COLORS, RADIUS, SHADOWS, SPACING } from "../src/constants/theme";
+import { useRegister } from "../src/hooks/auth/useRegister";
+import { showToast } from "../src/services/toast";
+
+const registerSchema = z.object({
+  name: z.string().min(1, "Vui lòng nhập họ và tên"),
+  userName: z.string().min(1, "Vui lòng nhập tên đăng nhập"),
+  passWord: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
+  confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu"),
+}).refine((data) => data.passWord === data.confirmPassword, {
+  message: "Mật khẩu xác nhận không khớp",
+  path: ["confirmPassword"],
+});
+
+type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
     useState(false);
   const [focusedInput, setFocusedInput] = useState<
-    "name" | "email" | "password" | "confirmPassword" | null
+    "name" | "userName" | "passWord" | "confirmPassword" | null
   >(null);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      userName: "",
+      passWord: "",
+      confirmPassword: "",
+    },
+  });
 
   const focusSharedValue = useSharedValue(0);
 
@@ -51,17 +79,33 @@ export default function RegisterScreen() {
     };
   });
 
-  const handleRegister = () => {
-    router.replace("/(tabs)");
+  const { mutate: registerMutation } = useRegister({
+    onSuccess: (data) => {
+      showToast.success("Thành công", "Đăng ký tài khoản thành công!");
+      router.replace("/login");
+    },
+    onError: (error) => {
+      showToast.error("Lỗi", "Đăng ký thất bại. Vui lòng thử lại!");
+    },
+  });
+
+  const onSubmit = (data: RegisterFormValues) => {
+    const { confirmPassword, ...submitData } = data;
+    registerMutation(submitData);
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={styles.innerContainer}>
+      <ScrollView 
+        contentContainerStyle={{ flexGrow: 1 }} 
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View style={styles.innerContainer}>
           {/* Header Section */}
           <Animated.View
             entering={FadeInDown.duration(800).springify()}
@@ -90,148 +134,199 @@ export default function RegisterScreen() {
             {/* Name Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Họ và tên</Text>
-              <View
-                style={[
-                  styles.inputContainer,
-                  focusedInput === "name" && styles.inputContainerFocused,
-                ]}
-              >
-                <Icon
-                  name="user"
-                  size={20}
-                  color={
-                    focusedInput === "name" ? COLORS.primary : COLORS.gray[400]
-                  }
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Nhập họ và tên"
-                  placeholderTextColor={COLORS.gray[400]}
-                  value={name}
-                  onChangeText={setName}
-                  onFocus={() => setFocusedInput("name")}
-                  onBlur={() => setFocusedInput(null)}
-                />
-              </View>
+              <Controller
+                control={control}
+                name="name"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <View
+                    style={[
+                      styles.inputContainer,
+                      focusedInput === "name" && styles.inputContainerFocused,
+                      errors.name && styles.inputContainerError,
+                    ]}
+                  >
+                    <Icon
+                      name="user"
+                      size={20}
+                      color={
+                        focusedInput === "name" ? COLORS.primary : COLORS.gray[400]
+                      }
+                      style={styles.inputIcon}
+                    />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Nhập họ và tên"
+                      placeholderTextColor={COLORS.gray[400]}
+                      value={value}
+                      onChangeText={onChange}
+                      onFocus={() => setFocusedInput("name")}
+                      onBlur={() => {
+                        setFocusedInput(null);
+                        onBlur();
+                      }}
+                    />
+                  </View>
+                )}
+              />
+              {errors.name && (
+                <Text style={styles.errorText}>{errors.name.message}</Text>
+              )}
             </View>
 
             {/* Email Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email</Text>
-              <View
-                style={[
-                  styles.inputContainer,
-                  focusedInput === "email" && styles.inputContainerFocused,
-                ]}
-              >
-                <Icon
-                  name="mail"
-                  size={20}
-                  color={
-                    focusedInput === "email" ? COLORS.primary : COLORS.gray[400]
-                  }
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Nhập email của bạn"
-                  placeholderTextColor={COLORS.gray[400]}
-                  value={email}
-                  onChangeText={setEmail}
-                  onFocus={() => setFocusedInput("email")}
-                  onBlur={() => setFocusedInput(null)}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
-              </View>
+              <Text style={styles.label}>Tên đăng nhập</Text>
+              <Controller
+                control={control}
+                name="userName"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <View
+                    style={[
+                      styles.inputContainer,
+                      focusedInput === "userName" && styles.inputContainerFocused,
+                      errors.userName && styles.inputContainerError,
+                    ]}
+                  >
+                    <Icon
+                      name="user"
+                      size={20}
+                      color={
+                        focusedInput === "userName" ? COLORS.primary : COLORS.gray[400]
+                      }
+                      style={styles.inputIcon}
+                    />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Nhập tên đăng nhập"
+                      placeholderTextColor={COLORS.gray[400]}
+                      value={value}
+                      onChangeText={onChange}
+                      onFocus={() => setFocusedInput("userName")}
+                      onBlur={() => {
+                        setFocusedInput(null);
+                        onBlur();
+                      }}
+                      autoCapitalize="none"
+                    />
+                  </View>
+                )}
+              />
+              {errors.userName && (
+                <Text style={styles.errorText}>{errors.userName.message}</Text>
+              )}
             </View>
 
             {/* Password Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Mật khẩu</Text>
-              <View
-                style={[
-                  styles.inputContainer,
-                  focusedInput === "password" && styles.inputContainerFocused,
-                ]}
-              >
-                <Icon
-                  name="lock"
-                  size={20}
-                  color={
-                    focusedInput === "password"
-                      ? COLORS.primary
-                      : COLORS.gray[400]
-                  }
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Nhập mật khẩu"
-                  placeholderTextColor={COLORS.gray[400]}
-                  value={password}
-                  onChangeText={setPassword}
-                  onFocus={() => setFocusedInput("password")}
-                  onBlur={() => setFocusedInput(null)}
-                  secureTextEntry={!isPasswordVisible}
-                />
-                <TouchableOpacity
-                  onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                  style={styles.eyeIcon}
-                >
-                  <Icon
-                    name={isPasswordVisible ? "eye-off" : "eye"}
-                    size={20}
-                    color={COLORS.gray[400]}
-                  />
-                </TouchableOpacity>
-              </View>
+              <Controller
+                control={control}
+                name="passWord"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <View
+                    style={[
+                      styles.inputContainer,
+                      focusedInput === "passWord" && styles.inputContainerFocused,
+                      errors.passWord && styles.inputContainerError,
+                    ]}
+                  >
+                    <Icon
+                      name="lock"
+                      size={20}
+                      color={
+                        focusedInput === "passWord"
+                          ? COLORS.primary
+                          : COLORS.gray[400]
+                      }
+                      style={styles.inputIcon}
+                    />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Nhập mật khẩu"
+                      placeholderTextColor={COLORS.gray[400]}
+                      value={value}
+                      onChangeText={onChange}
+                      onFocus={() => setFocusedInput("passWord")}
+                      onBlur={() => {
+                        setFocusedInput(null);
+                        onBlur();
+                      }}
+                      secureTextEntry={!isPasswordVisible}
+                    />
+                    <TouchableOpacity
+                      onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                      style={styles.eyeIcon}
+                    >
+                      <Icon
+                        name={isPasswordVisible ? "eye-off" : "eye"}
+                        size={20}
+                        color={COLORS.gray[400]}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
+              />
+              {errors.passWord && (
+                <Text style={styles.errorText}>{errors.passWord.message}</Text>
+              )}
             </View>
 
             {/* Confirm Password Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Xác nhận mật khẩu</Text>
-              <View
-                style={[
-                  styles.inputContainer,
-                  focusedInput === "confirmPassword" &&
-                    styles.inputContainerFocused,
-                ]}
-              >
-                <Icon
-                  name="shield"
-                  size={20}
-                  color={
-                    focusedInput === "confirmPassword"
-                      ? COLORS.primary
-                      : COLORS.gray[400]
-                  }
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Nhập lại mật khẩu"
-                  placeholderTextColor={COLORS.gray[400]}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  onFocus={() => setFocusedInput("confirmPassword")}
-                  onBlur={() => setFocusedInput(null)}
-                  secureTextEntry={!isConfirmPasswordVisible}
-                />
-                <TouchableOpacity
-                  onPress={() =>
-                    setIsConfirmPasswordVisible(!isConfirmPasswordVisible)
-                  }
-                  style={styles.eyeIcon}
-                >
-                  <Icon
-                    name={isConfirmPasswordVisible ? "eye-off" : "eye"}
-                    size={20}
-                    color={COLORS.gray[400]}
-                  />
-                </TouchableOpacity>
-              </View>
+              <Controller
+                control={control}
+                name="confirmPassword"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <View
+                    style={[
+                      styles.inputContainer,
+                      focusedInput === "confirmPassword" &&
+                      styles.inputContainerFocused,
+                      errors.confirmPassword && styles.inputContainerError,
+                    ]}
+                  >
+                    <Icon
+                      name="shield"
+                      size={20}
+                      color={
+                        focusedInput === "confirmPassword"
+                          ? COLORS.primary
+                          : COLORS.gray[400]
+                      }
+                      style={styles.inputIcon}
+                    />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Nhập lại mật khẩu"
+                      placeholderTextColor={COLORS.gray[400]}
+                      value={value}
+                      onChangeText={onChange}
+                      onFocus={() => setFocusedInput("confirmPassword")}
+                      onBlur={() => {
+                        setFocusedInput(null);
+                        onBlur();
+                      }}
+                      secureTextEntry={!isConfirmPasswordVisible}
+                    />
+                    <TouchableOpacity
+                      onPress={() =>
+                        setIsConfirmPasswordVisible(!isConfirmPasswordVisible)
+                      }
+                      style={styles.eyeIcon}
+                    >
+                      <Icon
+                        name={isConfirmPasswordVisible ? "eye-off" : "eye"}
+                        size={20}
+                        color={COLORS.gray[400]}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
+              />
+              {errors.confirmPassword && (
+                <Text style={styles.errorText}>{errors.confirmPassword.message}</Text>
+              )}
             </View>
 
             {/* Register Button */}
@@ -239,7 +334,7 @@ export default function RegisterScreen() {
               <TouchableOpacity
                 style={styles.registerButton}
                 activeOpacity={0.8}
-                onPress={handleRegister}
+                onPress={handleSubmit(onSubmit)}
               >
                 <Text style={styles.registerButtonText}>Đăng ký ngay</Text>
               </TouchableOpacity>
@@ -253,8 +348,9 @@ export default function RegisterScreen() {
               </TouchableOpacity>
             </View>
           </Animated.View>
-        </View>
-      </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -368,5 +464,14 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontSize: 15,
     fontWeight: "700",
+  },
+  inputContainerError: {
+    borderColor: "#ef4444",
+  },
+  errorText: {
+    color: "#ef4444",
+    fontSize: 12,
+    marginTop: SPACING.xs,
+    marginLeft: SPACING.xs,
   },
 });

@@ -20,14 +20,12 @@ import { TransactionDetailModal } from "../../src/components/TransactionDetailMo
 import { TransactionItem } from "../../src/components/TransactionItem";
 import { COLORS, RADIUS, SPACING } from "../../src/constants/theme";
 import { useExpense } from "../../src/context/ExpenseContext";
-import { Transaction } from "../../src/types";
+import { ETransactionType, Transaction } from "../../src/types";
 
 export default function HistoryScreen() {
   const { transactions } = useExpense();
   const [search, setSearch] = useState("");
-  const [filterType, setFilterType] = useState<"all" | "expense" | "income">(
-    "all",
-  );
+  const [filterType, setFilterType] = useState<"all" | ETransactionType>("all");
   const [selectedTransaction, setSelectedTransaction] =
     useState<Transaction | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
@@ -69,8 +67,8 @@ export default function HistoryScreen() {
         <View style={styles.tabs}>
           {[
             { id: "all", label: "Tất cả" },
-            { id: "expense", label: "Khoản chi" },
-            { id: "income", label: "Khoản thu" },
+            { id: ETransactionType.EXPENSE, label: "Khoản chi" },
+            { id: ETransactionType.INCOME, label: "Khoản thu" },
           ].map((tab, index) => (
             <Animated.View
               key={tab.id}

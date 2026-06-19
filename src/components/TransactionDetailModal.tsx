@@ -10,7 +10,7 @@ import {
 import { CATEGORIES } from "../constants/categories";
 import { COLORS, RADIUS, SPACING } from "../constants/theme";
 import { useExpense } from "../context/ExpenseContext";
-import { Transaction } from "../types";
+import { ETransactionType, Transaction } from "../types";
 import { formatCurrency, formatFullDateTime } from "../utils";
 import { Icon } from "./Icon";
 
@@ -33,7 +33,7 @@ export const TransactionDetailModal = ({
 
   const category =
     CATEGORIES.find((c) => c.id === transaction.categoryId) || CATEGORIES[7];
-  const isExpense = transaction.type === "expense";
+  const isExpense = transaction.type === ETransactionType.EXPENSE;
 
   const handleDelete = () => {
     Alert.alert(

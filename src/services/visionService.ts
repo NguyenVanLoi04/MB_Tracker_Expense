@@ -1,5 +1,4 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { Category } from "../types";
 import { ETransactionType } from "../enums/transaction";
 
 const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY || "";
@@ -57,10 +56,10 @@ export const analyzeReceipt = async (
 
     const result = await model.generateContent([prompt, ...imageParts]);
     const responseText = result.response.text();
-    
+
     // Clean up potential markdown formatting in response
     const cleanJson = responseText.replace(/```json/gi, "").replace(/```/gi, "").trim();
-    
+
     const parsedData: ScanResult = JSON.parse(cleanJson);
     return parsedData;
   } catch (error) {

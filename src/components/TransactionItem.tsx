@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CATEGORIES } from "../constants/categories";
 import { COLORS, RADIUS, SPACING } from "../constants/theme";
-import { Transaction } from "../types";
+import { ETransactionType, Transaction } from "../types";
 import { formatCurrency, formatDate } from "../utils";
 import { Icon } from "./Icon";
 
@@ -17,7 +17,7 @@ export const TransactionItem = ({
 }: TransactionItemProps) => {
   const category =
     CATEGORIES.find((c) => c.id === transaction.categoryId) || CATEGORIES[7];
-  const isExpense = transaction.type === "expense";
+  const isExpense = transaction.type === ETransactionType.EXPENSE;
 
   return (
     <Pressable
