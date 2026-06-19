@@ -1,5 +1,5 @@
 import { ETransactionType } from "../../enums/transaction";
-import { ICategory } from "../category/interface";
+import { ICategory, Category } from "../category/interface";
 
 export interface ITransactionFormData {
   type: ETransactionType;
@@ -25,4 +25,20 @@ export interface ITransaction {
   createdAt: string;
   updatedAt: string;
   category: ICategory;
+}
+
+export interface Transaction {
+  id: string;
+  amount: number;
+  categoryId: number;
+  note: string;
+  transactionDate: string;
+  type: ETransactionType;
+  category?: Category;
+}
+
+export interface Summary {
+  balance: number;
+  income: number;
+  expense: number;
 }

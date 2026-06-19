@@ -2,16 +2,17 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CATEGORIES } from "../constants/categories";
 import { COLORS, RADIUS, SPACING } from "../constants/theme";
-import { ETransactionType, Transaction } from "../types";
+import { ETransactionType } from "../enums/transaction";
+import { Transaction } from "../interfaces/transaction/interface";
 import { formatCurrency, formatFullDateTime } from "../utils";
 import { Icon } from "./Icon";
 
 interface TransactionItemProps {
   transaction: Transaction;
-  onPress?: () => void;
+  onPress?: (transaction: Transaction) => void;
 }
 
-export const TransactionItem = ({
+export const TransactionItem = React.memo(({
   transaction,
   onPress,
 }: TransactionItemProps) => {
@@ -22,7 +23,7 @@ export const TransactionItem = ({
   return (
     <Pressable
       style={({ pressed }) => [styles.container, pressed && styles.pressed]}
-      onPress={onPress}
+      onPress={() => onPress?.(transaction)}
     >
       <View
         style={[
@@ -58,7 +59,7 @@ export const TransactionItem = ({
       </View>
     </Pressable>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {

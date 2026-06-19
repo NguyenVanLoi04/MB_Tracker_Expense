@@ -10,7 +10,7 @@ import {
   INestResponse,
   INestResponseWithPagination,
 } from "../../interfaces/interface.common";
-import { Summary } from "../../types";
+import { Summary } from "../../interfaces/transaction/interface";
 import axiosInstance from "../axios";
 
 export const getTransactions = (params?: Record<string, any>) => {

@@ -3,7 +3,7 @@ import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, Vi
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../constants/theme';
 import { Icon } from './Icon';
-import { ETransactionType } from '@/types';
+import { ETransactionType } from '@/enums/transaction';
 import { ScanResult } from '../services/visionService';
 
 interface ConfirmScanModalProps {

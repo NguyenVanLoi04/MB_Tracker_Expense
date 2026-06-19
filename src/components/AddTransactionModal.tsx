@@ -25,7 +25,8 @@ import { ImageSourceModal } from "./ImageSourceModal";
 
 import { useGetDefaultCategory } from "@/hooks/category/useGetDefaultCategory";
 import { useCreateTransaction } from "@/hooks/transaction/useCreateTransaction";
-import { ETransactionType, Transaction } from "@/types";
+import { ETransactionType } from "@/enums/transaction";
+import { Transaction } from "@/interfaces/transaction/interface";
 import { ITransactionFormData } from "../interfaces/transaction/interface";
 import { transactionSchema } from "../schemas/transaction/schema";
 
@@ -56,7 +57,7 @@ export const AddTransactionModal = ({
     reset,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ITransactionFormData>({
     resolver: zodResolver(transactionSchema) as any,
     defaultValues: {
@@ -81,6 +82,10 @@ export const AddTransactionModal = ({
   const [isScanning, setIsScanning] = React.useState(false);
   const [showSourceModal, setShowSourceModal] = React.useState(false);
   const [scannedResult, setScannedResult] = React.useState<{ data: ScanResult; imageUri: string } | null>(null);
+
+  const handleCategoryPress = React.useCallback((id: number) => {
+    setValue("categoryId", id);
+  }, [setValue]);
 
   const isEditing = initialData && initialData.id !== "";
 
@@ -301,7 +306,7 @@ export const AddTransactionModal = ({
                       key={category.id}
                       category={category}
                       isActive={categoryId === category.id}
-                      onPress={(id) => setValue("categoryId", id)}
+                      onPress={handleCategoryPress}
                     />
                   ))
                   : categoryExpense?.map((category) => (
@@ -309,7 +314,7 @@ export const AddTransactionModal = ({
                       key={category.id}
                       category={category}
                       isActive={categoryId === category.id}
-                      onPress={(id) => setValue("categoryId", id)}
+                      onPress={handleCategoryPress}
                     />
                   ))}
               </View>
@@ -343,8 +348,13 @@ export const AddTransactionModal = ({
                 },
               ]}
               onPress={handleSubmit(onSubmit)}
+              disabled={isSubmitting}
             >
-              <Text style={styles.submitButtonText}>Lưu giao dịch</Text>
+              {isSubmitting ? (
+                <ActivityIndicator size="small" color={COLORS.white} />
+              ) : (
+                <Text style={styles.submitButtonText}>Lưu giao dịch</Text>
+              )}
             </TouchableOpacity>
           </ScrollView>
         </View>

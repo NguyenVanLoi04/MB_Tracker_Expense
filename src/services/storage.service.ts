@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Transaction } from "../types";
+import { Transaction } from "../interfaces/transaction/interface";
 
 const STORAGE_KEYS = {
   TRANSACTIONS: "@expense_tracker_transactions",

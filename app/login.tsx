@@ -54,7 +54,7 @@ export default function LoginScreen() {
       const token = response.data?.accessToken;
       if (token) {
         dispatch(setToken(token));
-        if (variables.rememberMe) {
+        if (methods.getValues("rememberMe")) {
           AsyncStorage.setItem(STORAGE_KEYS.USER_TOKEN, token);
         } else {
           AsyncStorage.removeItem(STORAGE_KEYS.USER_TOKEN);
@@ -80,8 +80,9 @@ export default function LoginScreen() {
   });
 
   const onLogin = (data: ILoginFormValues) => {
-    delete data.rememberMe
-    login(data);
+    const payload = { ...data };
+    delete payload.rememberMe;
+    login(payload as any);
   };
 
   return (

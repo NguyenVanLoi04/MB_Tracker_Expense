@@ -21,7 +21,8 @@ import { TransactionDetailModal } from "../../src/components/TransactionDetailMo
 import { TransactionItem } from "../../src/components/TransactionItem";
 import { COLORS, RADIUS, SPACING } from "../../src/constants/theme";
 import { useGetInfiniteTransactions } from "../../src/hooks/transaction/useGetInfiniteTransactions";
-import { ETransactionType, Transaction } from "../../src/types";
+import { ETransactionType } from "../../src/enums/transaction";
+import { Transaction } from "../../src/interfaces/transaction/interface";
 
 export default function HistoryScreen() {
   const [search, setSearch] = useState("");
@@ -58,10 +59,10 @@ export default function HistoryScreen() {
     });
   }, [transactions, search, filterType]);
 
-  const handleTransactionPress = (transaction: Transaction) => {
+  const handleTransactionPress = React.useCallback((transaction: Transaction) => {
     setSelectedTransaction(transaction);
     setDetailVisible(true);
-  };
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -131,7 +132,7 @@ export default function HistoryScreen() {
             >
               <TransactionItem
                 transaction={item}
-                onPress={() => handleTransactionPress(item)}
+                onPress={handleTransactionPress}
               />
             </Animated.View>
           )}

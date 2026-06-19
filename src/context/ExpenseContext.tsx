@@ -5,7 +5,7 @@ import { useGetListTransaction } from "../hooks/transaction/useGetListTransactio
 import { useGetSummary } from "../hooks/transaction/useGetSummary";
 import { useUpdateTransaction } from "../hooks/transaction/useUpdateTransaction";
 import { showToast } from "../services/toast";
-import { Summary, Transaction } from "../types";
+import { Summary, Transaction } from "../interfaces/transaction/interface";
 
 interface ExpenseContextType {
   transactions: Transaction[];

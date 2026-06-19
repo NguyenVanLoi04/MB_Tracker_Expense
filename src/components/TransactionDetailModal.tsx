@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  ActivityIndicator,
   Alert,
   Modal,
   StyleSheet,
@@ -10,7 +11,8 @@ import {
 import { CATEGORIES } from "../constants/categories";
 import { COLORS, RADIUS, SPACING } from "../constants/theme";
 import { useExpense } from "../context/ExpenseContext";
-import { ETransactionType, Transaction } from "../types";
+import { ETransactionType } from "../enums/transaction";
+import { Transaction } from "../interfaces/transaction/interface";
 import { formatCurrency, formatFullDateTime } from "../utils";
 import { Icon } from "./Icon";
 
@@ -28,6 +30,7 @@ export const TransactionDetailModal = ({
   onEdit,
 }: TransactionDetailModalProps) => {
   const { deleteTransaction } = useExpense();
+  const [isDeleting, setIsDeleting] = React.useState(false);
 
   if (!transaction) return null;
 
@@ -45,8 +48,13 @@ export const TransactionDetailModal = ({
           text: "Xóa",
           style: "destructive",
           onPress: async () => {
-            await deleteTransaction(transaction.id);
-            onClose();
+            setIsDeleting(true);
+            try {
+              await deleteTransaction(transaction.id);
+              onClose();
+            } finally {
+              setIsDeleting(false);
+            }
           },
         },
       ],
@@ -94,7 +102,7 @@ export const TransactionDetailModal = ({
               <View style={styles.infoRow}>
                 <Text style={styles.infoLabel}>Thời gian</Text>
                 <Text style={styles.infoValue}>
-                  {formatFullDateTime(transaction.date)}
+                  {formatFullDateTime(transaction.transactionDate)}
                 </Text>
               </View>
               <View style={styles.divider} />
@@ -135,9 +143,16 @@ export const TransactionDetailModal = ({
             <TouchableOpacity
               style={styles.deleteButton}
               onPress={handleDelete}
+              disabled={isDeleting}
             >
-              <Icon name="trash-2" size={18} color={COLORS.danger} />
-              <Text style={styles.deleteButtonText}>Xóa</Text>
+              {isDeleting ? (
+                <ActivityIndicator size="small" color={COLORS.danger} />
+              ) : (
+                <>
+                  <Icon name="trash-2" size={18} color={COLORS.danger} />
+                  <Text style={styles.deleteButtonText}>Xóa</Text>
+                </>
+              )}
             </TouchableOpacity>
           </View>
         </View>

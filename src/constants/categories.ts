@@ -1,4 +1,5 @@
-import { Category, ETransactionType } from "../types";
+import { ETransactionType } from "../enums/transaction";
+import { Category } from "../interfaces/category/interface";
 
 export const CATEGORIES: Category[] = [
   // Expenses

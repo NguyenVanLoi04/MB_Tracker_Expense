@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { CATEGORIES } from "../constants/categories";
 import { APP_TIME_ZONE } from "../constants/date";
 import { useExpense } from "../context/ExpenseContext";
-import { CategoryStat, ETransactionType } from "../types";
+import { ETransactionType } from "../enums/transaction";
+import { CategoryStat } from "../interfaces/category/interface";
 
 export const useDashboard = () => {
   const { summary, transactions } = useExpense();
