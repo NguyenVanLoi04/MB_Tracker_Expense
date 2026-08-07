@@ -44,14 +44,23 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) {
       const prepareApp = async () => {
-        if (Platform.OS === "android") {
-          await NavigationBar.setVisibilityAsync("hidden");
-          await NavigationBar.setBehaviorAsync("overlay-swipe");
+        try {
+          if (Platform.OS === "android") {
+            await NavigationBar.setVisibilityAsync("hidden");
+            await NavigationBar.setBehaviorAsync("overlay-swipe");
+          }
+        } catch (e) {
+          console.warn("NavigationBar initialization warning:", e);
         }
 
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-        setAppReady(true);
-        await SplashScreen.hideAsync();
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+          setAppReady(true);
+          await SplashScreen.hideAsync();
+        } catch (e) {
+          console.warn("SplashScreen hide warning:", e);
+          setAppReady(true);
+        }
       };
 
       prepareApp();
@@ -71,10 +80,19 @@ export default function RootLayout() {
               <ThemeProvider
                 value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
               >
-                <Stack initialRouteName="login">
+                <Stack initialRouteName="index">
+                  <Stack.Screen name="index" options={{ headerShown: false }} />
                   <Stack.Screen name="login" options={{ headerShown: false }} />
                   <Stack.Screen
                     name="(tabs)"
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="profile"
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="security"
                     options={{ headerShown: false }}
                   />
                   <Stack.Screen name="+not-found" />

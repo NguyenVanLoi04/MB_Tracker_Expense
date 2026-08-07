@@ -186,7 +186,7 @@ export const AddTransactionModal = ({
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.modalOverlay}
       >
         <View style={styles.content}>
@@ -202,6 +202,8 @@ export const AddTransactionModal = ({
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             {/* AI Scan Banner */}
             <TouchableOpacity
@@ -538,7 +540,8 @@ const styles = StyleSheet.create({
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 12,
+    rowGap: 12,
+    columnGap: "2.66%",
   },
   noteInput: {
     backgroundColor: COLORS.gray[50],

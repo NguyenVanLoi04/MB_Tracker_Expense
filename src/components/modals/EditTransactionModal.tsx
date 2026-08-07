@@ -109,7 +109,7 @@ export const EditTransactionModal = ({
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.modalOverlay}
       >
         <View style={styles.content}>
@@ -125,6 +125,8 @@ export const EditTransactionModal = ({
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             {/* Type Switcher */}
             <View style={styles.typeSelector}>
@@ -366,7 +368,8 @@ const styles = StyleSheet.create({
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 12,
+    rowGap: 12,
+    columnGap: "2.66%",
   },
   noteInput: {
     backgroundColor: COLORS.gray[50],

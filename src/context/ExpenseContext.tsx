@@ -100,8 +100,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
     let income = 0;
     let expense = 0;
 
-    const dataArray = summaryResponse || [];
-    console.log('dataArray', dataArray)
+    const dataArray = summaryResponse?.data || (Array.isArray(summaryResponse) ? summaryResponse : []);
     if (Array.isArray(dataArray)) {
       dataArray.forEach((item: any) => {
         if (item?.type?.toUpperCase() === "INCOME") income += Number(item.totalAmount);

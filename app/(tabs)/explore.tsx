@@ -48,9 +48,10 @@ export default function HistoryScreen() {
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
-      const matchesSearch = t.note
-        .toLowerCase()
-        .includes(search.toLowerCase());
+      const noteText = (t.note || "").toLowerCase();
+      const categoryText = (t.category?.name || "").toLowerCase();
+      const searchText = search.toLowerCase();
+      const matchesSearch = noteText.includes(searchText) || categoryText.includes(searchText);
       const matchesType = filterType === "all" || t.type === filterType;
       return matchesSearch && matchesType;
     });

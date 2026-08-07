@@ -15,7 +15,7 @@ export const useGetInfiniteTransactions = (params?: { limit?: number; search?: s
       if (params?.search) queryParams.search = params.search;
       if (params?.type && params.type !== "all") queryParams.type = params.type;
       
-      return getTransactions(queryParams).then((res: any) => res.data || res);
+      return getTransactions(queryParams);
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
