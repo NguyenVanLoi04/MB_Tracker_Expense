@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { COLORS, RADIUS, SPACING } from "../../constants/theme";
-import { Icon } from "../Icon";
+import { Icon } from "../common/Icon";
 
 interface RHFInputProps<T extends FieldValues> extends TextInputProps {
   name: Path<T>;

@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 import { COLORS, RADIUS, SPACING } from "../../constants/theme";
 import { ICategory } from "../../interfaces/category/interface";
-import { Icon } from "../Icon";
+import { Icon } from "../common/Icon";
 
 interface CategoryItemProps {
   category: ICategory;

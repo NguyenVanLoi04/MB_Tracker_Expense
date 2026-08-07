@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "myApp",
+    "name": "Expense Tracker",
     "slug": "myApp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#059669",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -23,7 +23,8 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "softwareKeyboardLayoutMode": "pan"
+      "softwareKeyboardLayoutMode": "pan",
+      "package": "com.nguyenvanloi131204.myApp"
     },
     "web": {
       "output": "static",
@@ -33,21 +34,28 @@
       "expo-router",
       [
         "expo-splash-screen",
-
         {
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#6366f1",
+          "backgroundColor": "#059669",
           "dark": {
-            "backgroundColor": "#1e293b"
+            "backgroundColor": "#047857"
           }
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4704a271-5cb8-4200-9d4d-c9a38bec80fa"
+      }
     }
   }
 }

@@ -2,7 +2,7 @@ import React from "react";
 import { Controller, FieldValues, Path, useFormContext } from "react-hook-form";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS, SPACING } from "../../constants/theme";
-import { Icon } from "../Icon";
+import { Icon } from "../common/Icon";
 
 interface RHFCheckboxProps<T extends FieldValues> {
   name: Path<T>;

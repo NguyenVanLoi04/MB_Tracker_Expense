@@ -1,4 +1,4 @@
-import { Icon } from "@/components/Icon";
+import { Icon } from "@/components/common/Icon";
 import { COLORS, RADIUS, SPACING } from "@/constants/theme";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";

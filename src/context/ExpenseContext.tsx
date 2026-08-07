@@ -4,8 +4,8 @@ import { useDeleteTransaction } from "../hooks/transaction/useDeleteTransaction"
 import { useGetListTransaction } from "../hooks/transaction/useGetListTransaction";
 import { useGetSummary } from "../hooks/transaction/useGetSummary";
 import { useUpdateTransaction } from "../hooks/transaction/useUpdateTransaction";
-import { showToast } from "../services/toast";
 import { Summary, Transaction } from "../interfaces/transaction/interface";
+import { showToast } from "../services/toast";
 
 interface ExpenseContextType {
   transactions: Transaction[];
@@ -14,6 +14,8 @@ interface ExpenseContextType {
   updateTransaction: (transaction: Transaction) => Promise<void>;
   summary: Summary;
   isLoading: boolean;
+  isCreating: boolean;
+  isUpdating: boolean;
 }
 
 const ExpenseContext = createContext<ExpenseContextType | undefined>(undefined);
@@ -24,10 +26,9 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const { data: apiResponse, isLoading, refetch: refetchTransactions } = useGetListTransaction();
   const { data: summaryResponse, refetch: refetchSummary } = useGetSummary();
+  console.log('summaryResponse', summaryResponse)
 
   const handleSuccess = (message: string) => {
-
-    // Thêm delay nhỏ để backend kịp commit dữ liệu giao dịch mới vào Database trước khi tính toán lại Summary
     setTimeout(() => {
       showToast.success("Thành công", message);
       refetchTransactions();
@@ -100,6 +101,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
     let expense = 0;
 
     const dataArray = summaryResponse || [];
+    console.log('dataArray', dataArray)
     if (Array.isArray(dataArray)) {
       dataArray.forEach((item: any) => {
         if (item?.type?.toUpperCase() === "INCOME") income += Number(item.totalAmount);
@@ -124,6 +126,8 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
         updateTransaction,
         summary,
         isLoading,
+        isCreating: createMutation.isPending,
+        isUpdating: updateMutation.isPending,
       }}
     >
       {children}

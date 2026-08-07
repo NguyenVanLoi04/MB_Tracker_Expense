@@ -1,13 +1,22 @@
-import LottieView from "lottie-react-native";
 import React from "react";
-import { Dimensions, StyleSheet, View } from "react-native";
+import { Dimensions, Platform, StyleSheet, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeInDown,
   FadeInUp,
   ZoomIn,
 } from "react-native-reanimated";
-import { COLORS } from "../constants/theme";
+import { COLORS } from "../../constants/theme";
+import { Icon } from "./Icon";
+
+let LottieView: any = null;
+if (Platform.OS !== "web") {
+  try {
+    LottieView = require("lottie-react-native");
+  } catch (e) {
+    console.warn("LottieView not available");
+  }
+}
 
 const { width } = Dimensions.get("window");
 
@@ -18,14 +27,20 @@ export const AppSplashScreen = () => {
         entering={ZoomIn.duration(1000).springify()}
         style={styles.logoWrapper}
       >
-        <LottieView
-          source={{
-            uri: "https://lottie.host/791552a8-6f17-4927-995a-c454e9bc5a2c/pP2pWnE6z3.json",
-          }}
-          autoPlay
-          loop
-          style={styles.lottie}
-        />
+        {Platform.OS !== "web" && LottieView ? (
+          <LottieView
+            source={{
+              uri: "https://lottie.host/791552a8-6f17-4927-995a-c454e9bc5a2c/pP2pWnE6z3.json",
+            }}
+            autoPlay
+            loop
+            style={styles.lottie}
+          />
+        ) : (
+          <View style={styles.webLogoCircle}>
+            <Icon name="wallet" size={80} color={COLORS.white} />
+          </View>
+        )}
       </Animated.View>
 
       <View style={styles.textContainer}>
@@ -73,6 +88,16 @@ const styles = StyleSheet.create({
   lottie: {
     width: "100%",
     height: "100%",
+  },
+  webLogoCircle: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "rgba(255, 255, 255, 0.3)",
   },
   textContainer: {
     alignItems: "center",

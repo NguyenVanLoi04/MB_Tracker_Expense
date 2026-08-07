@@ -8,13 +8,14 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { CATEGORIES } from "../constants/categories";
-import { COLORS, RADIUS, SPACING } from "../constants/theme";
-import { useExpense } from "../context/ExpenseContext";
-import { ETransactionType } from "../enums/transaction";
-import { Transaction } from "../interfaces/transaction/interface";
-import { formatCurrency, formatFullDateTime } from "../utils";
-import { Icon } from "./Icon";
+import Animated, { ZoomIn } from "react-native-reanimated";
+import { CATEGORIES } from "../../constants/categories";
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../../constants/theme";
+import { useExpense } from "../../context/ExpenseContext";
+import { ETransactionType } from "../../enums/transaction";
+import { Transaction } from "../../interfaces/transaction/interface";
+import { formatCurrency, formatFullDateTime } from "../../utils";
+import { Icon } from "../common/Icon";
 
 interface TransactionDetailModalProps {
   transaction: Transaction | null;
@@ -30,35 +31,30 @@ export const TransactionDetailModal = ({
   onEdit,
 }: TransactionDetailModalProps) => {
   const { deleteTransaction } = useExpense();
+  const [showConfirmDelete, setShowConfirmDelete] = React.useState(false);
   const [isDeleting, setIsDeleting] = React.useState(false);
 
   if (!transaction) return null;
 
   const category =
-    CATEGORIES.find((c) => c.id === transaction.categoryId) || CATEGORIES[7];
+    transaction.category || CATEGORIES.find((c) => c.id === transaction.categoryId) || CATEGORIES[7];
   const isExpense = transaction.type === ETransactionType.EXPENSE;
 
   const handleDelete = () => {
-    Alert.alert(
-      "Xác nhận xóa",
-      "Bạn có thực sự muốn xóa giao dịch này không?",
-      [
-        { text: "Hủy", style: "cancel" },
-        {
-          text: "Xóa",
-          style: "destructive",
-          onPress: async () => {
-            setIsDeleting(true);
-            try {
-              await deleteTransaction(transaction.id);
-              onClose();
-            } finally {
-              setIsDeleting(false);
-            }
-          },
-        },
-      ],
-    );
+    setShowConfirmDelete(true);
+  };
+
+  const confirmDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteTransaction(transaction.id);
+      setShowConfirmDelete(false);
+      onClose();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -157,6 +153,48 @@ export const TransactionDetailModal = ({
           </View>
         </View>
       </View>
+
+      <Modal
+        visible={showConfirmDelete}
+        transparent={true}
+        animationType="fade"
+      >
+        <View style={styles.overlay}>
+          <Animated.View
+            entering={ZoomIn.duration(300).springify()}
+            style={styles.confirmBox}
+          >
+            <View style={styles.confirmIconBox}>
+              <Icon name="alert-circle" size={32} color={COLORS.danger} />
+            </View>
+            <Text style={styles.confirmTitle}>Xác nhận xóa</Text>
+            <Text style={styles.confirmMessage}>
+              Giao dịch này sẽ bị xóa vĩnh viễn và không thể khôi phục. Bạn có chắc chắn không?
+            </Text>
+            
+            <View style={styles.confirmActions}>
+              <TouchableOpacity
+                style={styles.cancelConfirmBtn}
+                onPress={() => setShowConfirmDelete(false)}
+                disabled={isDeleting}
+              >
+                <Text style={styles.cancelConfirmText}>Hủy</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.doDeleteBtn}
+                onPress={confirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? (
+                  <ActivityIndicator size="small" color={COLORS.white} />
+                ) : (
+                  <Text style={styles.doDeleteText}>Xóa giao dịch</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+        </View>
+      </Modal>
     </Modal>
   );
 };
@@ -273,5 +311,65 @@ const styles = StyleSheet.create({
   deleteButtonText: {
     color: COLORS.danger,
     fontWeight: "bold",
+  },
+  confirmBox: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.xl,
+    padding: SPACING.xl,
+    width: "85%",
+    alignItems: "center",
+    ...SHADOWS.lg,
+    elevation: 10,
+  },
+  confirmIconBox: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: COLORS.danger + "15",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: SPACING.lg,
+  },
+  confirmTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
+  },
+  confirmMessage: {
+    fontSize: 15,
+    color: COLORS.textLight,
+    textAlign: "center",
+    marginBottom: SPACING.xl,
+    lineHeight: 22,
+  },
+  confirmActions: {
+    flexDirection: "row",
+    gap: SPACING.md,
+    width: "100%",
+  },
+  cancelConfirmBtn: {
+    flex: 1,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.gray[100],
+    borderRadius: RADIUS.lg,
+    alignItems: "center",
+  },
+  cancelConfirmText: {
+    color: COLORS.text,
+    fontWeight: "600",
+    fontSize: 16,
+  },
+  doDeleteBtn: {
+    flex: 1,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.danger,
+    borderRadius: RADIUS.lg,
+    alignItems: "center",
+  },
+  doDeleteText: {
+    color: COLORS.white,
+    fontWeight: "bold",
+    fontSize: 16,
   },
 });

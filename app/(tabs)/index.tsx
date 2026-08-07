@@ -1,30 +1,20 @@
 import { useRouter } from "expo-router";
-import React from "react";
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  Layout,
-  ZoomIn,
-} from "react-native-reanimated";
+import React, { useState } from "react";
+import { ScrollView, StatusBar, StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AddTransactionModal } from "../../src/components/AddTransactionModal";
-import { HomeHeader } from "../../src/components/home/HomeHeader";
+import { AddTransactionModal } from "../../src/components/modals/AddTransactionModal";
+import { EditTransactionModal } from "../../src/components/modals/EditTransactionModal";
 import { CategoryStats } from "../../src/components/home/CategoryStats";
+import { HomeHeader } from "../../src/components/home/HomeHeader";
 import { RecentTransactionsList } from "../../src/components/home/RecentTransactionsList";
-import { Icon } from "../../src/components/Icon";
-import { SpendingChart } from "../../src/components/SpendingChart";
-import { SummaryCard } from "../../src/components/SummaryCard";
-import { TransactionDetailModal } from "../../src/components/TransactionDetailModal";
+import { Icon } from "../../src/components/common/Icon";
+import { SpendingChart } from "../../src/components/home/SpendingChart";
+import { SummaryCard } from "../../src/components/home/SummaryCard";
+import { TransactionDetailModal } from "../../src/components/modals/TransactionDetailModal";
 import { COLORS, SHADOWS } from "../../src/constants/theme";
 import { useDashboard } from "../../src/hooks/useDashboard";
 import { Transaction } from "../../src/interfaces/transaction/interface";
+
 export default function DashboardScreen() {
   const {
     summary,
@@ -39,16 +29,21 @@ export default function DashboardScreen() {
     weeklySpending,
   } = useDashboard();
 
+  const [editModalVisible, setEditModalVisible] = useState(false);
+
   const router = useRouter();
-  const handleTransactionPress = React.useCallback((transaction: Transaction) => {
-    setSelectedTransaction(transaction);
-    setDetailVisible(true);
-  }, [setSelectedTransaction, setDetailVisible]);
+  const handleTransactionPress = React.useCallback(
+    (transaction: Transaction) => {
+      setSelectedTransaction(transaction);
+      setDetailVisible(true);
+    },
+    [setSelectedTransaction, setDetailVisible]
+  );
 
   const handleEditTransaction = (transaction: Transaction) => {
     setDetailVisible(false);
     setSelectedTransaction(transaction);
-    setModalVisible(true);
+    setEditModalVisible(true);
   };
 
   const handleAddNewPress = () => {
@@ -56,35 +51,22 @@ export default function DashboardScreen() {
     setModalVisible(true);
   };
 
-
-
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <HomeHeader />
 
-      <Animated.ScrollView
+      <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
-        entering={FadeIn.delay(200)}
       >
-        <Animated.View
-          entering={ZoomIn.delay(300).springify()}
-          layout={Layout.springify()}
-        >
-          <SummaryCard
-            balance={summary.balance}
-            income={summary.income}
-            expense={summary.expense}
-          />
-        </Animated.View>
+        <SummaryCard
+          balance={summary.balance}
+          income={summary.income}
+          expense={summary.expense}
+        />
 
-        <Animated.View
-          entering={FadeInDown.delay(400)}
-          layout={Layout.springify()}
-        >
-          <SpendingChart data={weeklySpending} title="Chi tiêu tuần này" />
-        </Animated.View>
+        <SpendingChart data={weeklySpending} title="Chi tiêu tuần này" />
 
         <RecentTransactionsList
           transactions={recentTransactions}
@@ -93,26 +75,36 @@ export default function DashboardScreen() {
         />
 
         <CategoryStats categoryStats={categoryStats} />
-      </Animated.ScrollView>
+      </ScrollView>
 
-      <Animated.View
-        entering={ZoomIn.delay(800).springify()}
-        style={styles.fabContainer}
-      >
-        <TouchableOpacity style={styles.fab} onPress={handleAddNewPress}>
-          <Icon name="plus" size={30} color={COLORS.white} />
+      {/* Modern Static FAB */}
+      <View style={styles.fabContainer}>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          style={styles.fab}
+          onPress={handleAddNewPress}
+        >
+          <Icon name="plus" size={28} color={COLORS.white} />
         </TouchableOpacity>
-      </Animated.View>
+      </View>
 
+      {/* Dedicated Add Modal */}
       <AddTransactionModal
         visible={modalVisible}
-        onClose={() => {
-          setModalVisible(false);
-          setSelectedTransaction(null);
-        }}
-        initialData={selectedTransaction}
+        onClose={() => setModalVisible(false)}
       />
 
+      {/* Dedicated Edit Modal */}
+      <EditTransactionModal
+        visible={editModalVisible}
+        transaction={selectedTransaction}
+        onClose={() => {
+          setEditModalVisible(false);
+          setSelectedTransaction(null);
+        }}
+      />
+
+      {/* Transaction Detail View Modal */}
       <TransactionDetailModal
         transaction={selectedTransaction}
         visible={detailVisible}
@@ -132,7 +124,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 100,
+    paddingBottom: 110,
   },
   fabContainer: {
     position: "absolute",
@@ -141,12 +133,14 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   fab: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: COLORS.primary,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: COLORS.primaryDark,
     justifyContent: "center",
     alignItems: "center",
     ...SHADOWS.primary,
+    borderWidth: 2,
+    borderColor: "rgba(255, 255, 255, 0.3)",
   },
 });

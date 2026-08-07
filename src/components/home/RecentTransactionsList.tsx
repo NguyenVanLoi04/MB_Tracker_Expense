@@ -1,10 +1,9 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, Layout } from "react-native-reanimated";
 import { COLORS, SPACING } from "../../constants/theme";
 import { Transaction } from "../../interfaces/transaction/interface";
-import { Icon } from "../Icon";
-import { TransactionItem } from "../TransactionItem";
+import { Icon } from "../common/Icon";
+import { TransactionItem } from "../transaction/TransactionItem";
 
 interface RecentTransactionsListProps {
   transactions: Transaction[];
@@ -18,7 +17,7 @@ export const RecentTransactionsList = React.memo(({
   onTransactionPress,
 }: RecentTransactionsListProps) => {
   return (
-    <Animated.View entering={FadeIn.delay(600)} layout={Layout.springify()}>
+    <View>
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Giao dịch gần đây</Text>
         <TouchableOpacity onPress={onSeeAll}>
@@ -38,23 +37,20 @@ export const RecentTransactionsList = React.memo(({
         </View>
       ) : (
         <View style={styles.transactionList}>
-          {transactions.map((item, index) => (
-            <Animated.View
+          {transactions.map((item) => (
+            <TransactionItem
               key={item.id}
-              entering={FadeInDown.delay(700 + index * 100)}
-              layout={Layout.springify()}
-            >
-              <TransactionItem
-                transaction={item}
-                onPress={onTransactionPress}
-              />
-            </Animated.View>
+              transaction={item}
+              onPress={onTransactionPress}
+            />
           ))}
         </View>
       )}
-    </Animated.View>
+    </View>
   );
 });
+
+RecentTransactionsList.displayName = "RecentTransactionsList";
 
 const styles = StyleSheet.create({
   sectionHeader: {

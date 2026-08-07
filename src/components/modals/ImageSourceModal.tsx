@@ -1,8 +1,8 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
-import { COLORS, RADIUS, SHADOWS, SPACING } from '../constants/theme';
-import { Icon } from './Icon';
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../../constants/theme";
+import { Icon } from "../common/Icon";
 
 interface ImageSourceModalProps {
   visible: boolean;

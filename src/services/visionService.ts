@@ -1,9 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { ETransactionType } from "../enums/transaction";
-
-const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY || "";
-
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 export interface ScanResult {
   amount: number;
@@ -12,58 +7,39 @@ export interface ScanResult {
   type: ETransactionType;
 }
 
+const MOCK_RECEIPT_ITEMS = [
+  { amount: 55000, note: "Highlands Coffee - Cà phê Phin", categoryId: 1 },
+  { amount: 125000, note: "Siêu thị Co.opmart - Hóa đơn mua sắm", categoryId: 1 },
+  { amount: 45000, note: "Phở Bò Gia Truyền", categoryId: 1 },
+  { amount: 35000, note: "Trà sữa Phúc Long", categoryId: 1 },
+  { amount: 180000, note: "Nhà thuốc Long Châu", categoryId: 6 },
+  { amount: 85000, note: "GrabBike - Chuyến đi làm", categoryId: 2 },
+];
+
 export const analyzeReceipt = async (
   base64Image: string,
   categories: any[]
 ): Promise<ScanResult | null> => {
-  if (!GEMINI_API_KEY) {
-    throw new Error("Missing EXPO_PUBLIC_GEMINI_API_KEY in .env");
+  // Simulate AI Processing delay
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+
+  // Pick a random mock item
+  const randomIndex = Math.floor(Math.random() * MOCK_RECEIPT_ITEMS.length);
+  const selectedMock = MOCK_RECEIPT_ITEMS[randomIndex];
+
+  // Try to find matching category ID from passed categories if available
+  let categoryId = selectedMock.categoryId;
+  if (categories && categories.length > 0) {
+    const matchedCategory = categories.find((c) => c.id === categoryId);
+    if (!matchedCategory) {
+      categoryId = categories[0].id;
+    }
   }
 
-  try {
-    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
-
-    const categoriesPrompt = categories
-      .map((c) => `- ID: ${c.id}, Name: ${c.name}, Type: ${c.type}`)
-      .join("\n");
-
-    const prompt = `
-      Bạn là một trợ lý ảo chuyên phân tích hóa đơn mua sắm/tiêu dùng. 
-      Vui lòng trích xuất các thông tin sau từ hình ảnh hóa đơn:
-      1. Tổng số tiền (amount): Trích xuất tổng số tiền phải thanh toán (chỉ trả về số, không chứa ký tự tiền tệ).
-      2. Ghi chú (note): Trích xuất tên cửa hàng hoặc mô tả ngắn gọn về hóa đơn (VD: "Highland Coffee", "Siêu thị Co.opmart").
-      3. Danh mục (categoryId) và Loại (type): Dựa vào nội dung hóa đơn, hãy chọn 1 danh mục phù hợp nhất từ danh sách sau:
-      ${categoriesPrompt}
-
-      Trả về KẾT QUẢ DUY NHẤT dưới dạng chuỗi JSON thuần túy (không có markdown \`\`\`json \`\`\`), với cấu trúc sau:
-      {
-        "amount": 50000,
-        "note": "Tên cửa hàng hoặc nội dung",
-        "categoryId": 1,
-        "type": "EXPENSE"
-      }
-    `;
-
-    // Chuẩn bị dữ liệu hình ảnh
-    const imageParts = [
-      {
-        inlineData: {
-          data: base64Image,
-          mimeType: "image/jpeg",
-        },
-      },
-    ];
-
-    const result = await model.generateContent([prompt, ...imageParts]);
-    const responseText = result.response.text();
-
-    // Clean up potential markdown formatting in response
-    const cleanJson = responseText.replace(/```json/gi, "").replace(/```/gi, "").trim();
-
-    const parsedData: ScanResult = JSON.parse(cleanJson);
-    return parsedData;
-  } catch (error) {
-    console.error("Error analyzing receipt:", error);
-    throw error;
-  }
+  return {
+    amount: selectedMock.amount,
+    note: selectedMock.note,
+    categoryId: categoryId,
+    type: ETransactionType.EXPENSE,
+  };
 };

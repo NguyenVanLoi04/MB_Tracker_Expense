@@ -1,10 +1,10 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View, Image, ScrollView } from 'react-native';
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
-import { COLORS, RADIUS, SHADOWS, SPACING } from '../constants/theme';
-import { Icon } from './Icon';
-import { ETransactionType } from '@/enums/transaction';
-import { ScanResult } from '../services/visionService';
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../../constants/theme";
+import { Icon } from "../common/Icon";
+import { ETransactionType } from "@/enums/transaction";
+import { ScanResult } from "../../services/visionService";
 
 interface ConfirmScanModalProps {
   visible: boolean;

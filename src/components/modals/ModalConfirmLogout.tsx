@@ -1,7 +1,7 @@
 import React from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { COLORS, RADIUS, SHADOWS, SPACING } from "../constants/theme";
-import { Icon } from "./Icon";
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../../constants/theme";
+import { Icon } from "../common/Icon";
 
 interface Props {
   visible: boolean;

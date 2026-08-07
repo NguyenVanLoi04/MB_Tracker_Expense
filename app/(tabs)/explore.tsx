@@ -8,20 +8,14 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  FadeInLeft,
-  Layout,
-  ZoomIn,
-} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Icon } from "../../src/components/Icon";
-import { TransactionDetailModal } from "../../src/components/TransactionDetailModal";
-import { TransactionItem } from "../../src/components/TransactionItem";
-import { COLORS, RADIUS, SPACING } from "../../src/constants/theme";
-import { useGetInfiniteTransactions } from "../../src/hooks/transaction/useGetInfiniteTransactions";
+import { Icon } from "../../src/components/common/Icon";
+import { TransactionDetailModal } from "../../src/components/modals/TransactionDetailModal";
+import { TransactionItem } from "../../src/components/transaction/TransactionItem";
+import { TransactionItemSkeleton } from "../../src/components/transaction/TransactionItemSkeleton";
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../../src/constants/theme";
 import { ETransactionType } from "../../src/enums/transaction";
+import { useGetInfiniteTransactions } from "../../src/hooks/transaction/useGetInfiniteTransactions";
 import { Transaction } from "../../src/interfaces/transaction/interface";
 
 export default function HistoryScreen() {
@@ -31,11 +25,12 @@ export default function HistoryScreen() {
     useState<Transaction | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useGetInfiniteTransactions({
-    limit: 15,
-    search: search !== "" ? search : undefined,
-    type: filterType,
-  });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
+    useGetInfiniteTransactions({
+      limit: 15,
+      search: search !== "" ? search : undefined,
+      type: filterType,
+    });
 
   const transactions = useMemo(() => {
     if (!data) return [];
@@ -53,89 +48,115 @@ export default function HistoryScreen() {
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
-      const matchesSearch = t.note.toLowerCase().includes(search.toLowerCase());
+      const matchesSearch = t.note
+        .toLowerCase()
+        .includes(search.toLowerCase());
       const matchesType = filterType === "all" || t.type === filterType;
       return matchesSearch && matchesType;
     });
   }, [transactions, search, filterType]);
 
-  const handleTransactionPress = React.useCallback((transaction: Transaction) => {
-    setSelectedTransaction(transaction);
-    setDetailVisible(true);
-  }, []);
+  const handleTransactionPress = React.useCallback(
+    (transaction: Transaction) => {
+      setSelectedTransaction(transaction);
+      setDetailVisible(true);
+    },
+    []
+  );
+
+  const renderItem = React.useCallback(
+    ({ item }: { item: Transaction }) => (
+      <TransactionItem
+        transaction={item}
+        onPress={handleTransactionPress}
+      />
+    ),
+    [handleTransactionPress]
+  );
 
   return (
     <SafeAreaView style={styles.container}>
-      <Animated.View entering={FadeInDown.duration(600)} style={styles.header}>
-        <Text style={styles.title}>Lịch sử giao dịch</Text>
-      </Animated.View>
+      {/* Top Title Bar */}
+      <View style={styles.header}>
+        <Text style={styles.title}>Lịch sử Giao dịch</Text>
+        <Text style={styles.subtitle}>
+          Theo dõi & tra cứu các khoản thu chi
+        </Text>
+      </View>
 
-      <Animated.View
-        entering={FadeIn.delay(200)}
-        style={styles.filterContainer}
-      >
+      {/* Filter & Search Bar Area */}
+      <View style={styles.searchFilterContainer}>
+        {/* Search Bar */}
         <View style={styles.searchBar}>
-          <Icon name="search" size={20} color={COLORS.gray[400]} />
+          <Icon name="search" size={18} color={COLORS.gray[400]} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Tìm kiếm theo ghi chú..."
+            placeholder="Tìm kiếm giao dịch, ghi chú..."
+            placeholderTextColor={COLORS.gray[400]}
             value={search}
             onChangeText={setSearch}
-            placeholderTextColor={COLORS.gray[400]}
           />
+          {search !== "" && (
+            <TouchableOpacity onPress={() => setSearch("")}>
+              <Icon name="x-circle" size={18} color={COLORS.gray[400]} />
+            </TouchableOpacity>
+          )}
         </View>
 
-        <View style={styles.tabs}>
+        {/* Filter Pills */}
+        <View style={styles.filterPillsRow}>
           {[
-            { id: "all", label: "Tất cả" },
-            { id: ETransactionType.EXPENSE, label: "Khoản chi" },
-            { id: ETransactionType.INCOME, label: "Khoản thu" },
-          ].map((tab, index) => (
-            <Animated.View
-              key={tab.id}
-              entering={ZoomIn.delay(300 + index * 50).springify()}
-            >
+            { key: "all", label: "Tất cả" },
+            { key: ETransactionType.EXPENSE, label: "Khoản Chi" },
+            { key: ETransactionType.INCOME, label: "Khoản Thu" },
+          ].map((pill) => {
+            const isActive = filterType === pill.key;
+            return (
               <TouchableOpacity
-                style={[styles.tab, filterType === tab.id && styles.tabActive]}
-                onPress={() => setFilterType(tab.id as any)}
+                key={pill.key}
+                activeOpacity={0.8}
+                style={[
+                  styles.filterPill,
+                  isActive && styles.filterPillActive,
+                ]}
+                onPress={() => setFilterType(pill.key as any)}
               >
                 <Text
                   style={[
-                    styles.tabText,
-                    filterType === tab.id && styles.tabTextActive,
+                    styles.filterPillText,
+                    isActive && styles.filterPillTextActive,
                   ]}
                 >
-                  {tab.label}
+                  {pill.label}
                 </Text>
               </TouchableOpacity>
-            </Animated.View>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Transaction List */}
+      {isLoading ? (
+        <View style={styles.skeletonContainer}>
+          {[1, 2, 3, 4, 5].map((key) => (
+            <TransactionItemSkeleton key={key} />
           ))}
         </View>
-      </Animated.View>
-
-      {filteredTransactions.length === 0 ? (
-        <Animated.View
-          entering={FadeIn.delay(400)}
-          style={styles.emptyContainer}
-        >
-          <Icon name="search-x" size={64} color={COLORS.gray[200]} />
-          <Text style={styles.emptyText}>Không tìm thấy giao dịch nào</Text>
-        </Animated.View>
+      ) : filteredTransactions.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <View style={styles.emptyIconBg}>
+            <Icon name="inbox" size={44} color={COLORS.gray[300]} />
+          </View>
+          <Text style={styles.emptyTitle}>Không tìm thấy giao dịch</Text>
+          <Text style={styles.emptySubtitle}>
+            Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc của bạn
+          </Text>
+        </View>
       ) : (
         <FlatList
           data={filteredTransactions}
           keyExtractor={(item) => item.id}
-          renderItem={({ item, index }) => (
-            <Animated.View
-              entering={FadeInLeft.delay(100 + (index % 10) * 50).duration(400)}
-              layout={Layout.springify()}
-            >
-              <TransactionItem
-                transaction={item}
-                onPress={handleTransactionPress}
-              />
-            </Animated.View>
-          )}
+          renderItem={renderItem}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           onEndReached={() => {
@@ -146,12 +167,15 @@ export default function HistoryScreen() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <ActivityIndicator size="small" color={COLORS.primary} style={{ margin: SPACING.md }} />
+              <View style={styles.footerLoader}>
+                <ActivityIndicator size="small" color={COLORS.primary} />
+              </View>
             ) : null
           }
         />
       )}
 
+      {/* Detail Modal */}
       <TransactionDetailModal
         transaction={selectedTransaction}
         visible={detailVisible}
@@ -171,70 +195,106 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.lg,
-    backgroundColor: COLORS.white,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xs,
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
+    fontSize: 26,
+    fontWeight: "900",
     color: COLORS.text,
+    letterSpacing: -0.5,
   },
-  filterContainer: {
-    padding: SPACING.lg,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.gray[100],
+  subtitle: {
+    fontSize: 13,
+    color: COLORS.gray[500],
+    fontWeight: "500",
+    marginTop: 2,
+  },
+  searchFilterContainer: {
+    paddingHorizontal: SPACING.lg,
+    marginTop: SPACING.md,
+    marginBottom: SPACING.md,
   },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.gray[50],
-    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
     paddingHorizontal: SPACING.md,
     height: 48,
-    marginBottom: SPACING.md,
     borderWidth: 1,
-    borderColor: COLORS.gray[100],
+    borderColor: COLORS.gray[200],
+    ...SHADOWS.sm,
+    marginBottom: SPACING.md,
   },
   searchInput: {
     flex: 1,
-    marginLeft: SPACING.sm,
-    fontSize: 16,
-    color: COLORS.text,
-  },
-  tabs: {
-    flexDirection: "row",
-    gap: SPACING.sm,
-  },
-  tab: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.gray[100],
-  },
-  tabActive: {
-    backgroundColor: COLORS.primary,
-  },
-  tabText: {
     fontSize: 14,
+    color: COLORS.text,
+    marginLeft: SPACING.xs,
+    fontWeight: "500",
+  },
+  filterPillsRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  filterPill: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 8,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.gray[200],
+  },
+  filterPillActive: {
+    backgroundColor: COLORS.primaryDark,
+    borderColor: COLORS.primaryDark,
+    ...SHADOWS.sm,
+  },
+  filterPillText: {
+    fontSize: 13,
     fontWeight: "600",
     color: COLORS.gray[600],
   },
-  tabTextActive: {
+  filterPillTextActive: {
     color: COLORS.white,
+    fontWeight: "700",
   },
   listContent: {
-    padding: SPACING.lg,
+    paddingHorizontal: SPACING.lg,
     paddingBottom: 40,
+  },
+  skeletonContainer: {
+    paddingHorizontal: SPACING.lg,
   },
   emptyContainer: {
     flex: 1,
-    alignItems: "center",
     justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: SPACING.xl,
   },
-  emptyText: {
-    marginTop: SPACING.md,
-    fontSize: 16,
-    color: COLORS.gray[400],
+  emptyIconBg: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.gray[100],
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: SPACING.md,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    color: COLORS.gray[500],
+    textAlign: "center",
+  },
+  footerLoader: {
+    paddingVertical: SPACING.md,
+    alignItems: "center",
   },
 });
