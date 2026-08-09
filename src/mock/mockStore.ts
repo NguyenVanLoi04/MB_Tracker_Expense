@@ -24,13 +24,15 @@ export const getMockUserProfile = async (): Promise<IUserProfile> => {
     // fallback
   }
 
+  const transactions = await loadTransactionsFromStorage();
+
   return {
     id: 1,
     name: currentUserName,
     userName: currentUserName.toLowerCase().replace(/\s+/g, ""),
     isAdmin: false,
     categoryCount: CATEGORIES.length,
-    transactionCount: 12,
+    transactionCount: transactions.length,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -59,108 +61,7 @@ const getCategoryById = (id: number): ICategory => {
   return MOCK_CATEGORIES[0];
 };
 
-export const INITIAL_MOCK_TRANSACTIONS: ITransaction[] = [
-  {
-    id: 1,
-    amount: 15000000,
-    note: "Lương tháng này",
-    type: ETransactionType.INCOME,
-    transactionDate: getDaysAgo(1),
-    createdAt: getDaysAgo(1),
-    updatedAt: getDaysAgo(1),
-    category: getCategoryById(100),
-  },
-  {
-    id: 2,
-    amount: 45000,
-    note: "Highland Coffee cà phê phin",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(1),
-    createdAt: getDaysAgo(1),
-    updatedAt: getDaysAgo(1),
-    category: getCategoryById(1),
-  },
-  {
-    id: 3,
-    amount: 120000,
-    note: "Cơm trưa văn phòng",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(2),
-    createdAt: getDaysAgo(2),
-    updatedAt: getDaysAgo(2),
-    category: getCategoryById(1),
-  },
-  {
-    id: 4,
-    amount: 50000,
-    note: "Nạp tiền Grab",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(2),
-    createdAt: getDaysAgo(2),
-    updatedAt: getDaysAgo(2),
-    category: getCategoryById(2),
-  },
-  {
-    id: 5,
-    amount: 2500000,
-    note: "Thưởng dự án hoàn thành",
-    type: ETransactionType.INCOME,
-    transactionDate: getDaysAgo(3),
-    createdAt: getDaysAgo(3),
-    updatedAt: getDaysAgo(3),
-    category: getCategoryById(101),
-  },
-  {
-    id: 6,
-    amount: 350000,
-    note: "Mua quần áo mới Uniqlo",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(3),
-    createdAt: getDaysAgo(3),
-    updatedAt: getDaysAgo(3),
-    category: getCategoryById(3),
-  },
-  {
-    id: 7,
-    amount: 180000,
-    note: "Xem phim CGV & Bắp nước",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(4),
-    createdAt: getDaysAgo(4),
-    updatedAt: getDaysAgo(4),
-    category: getCategoryById(4),
-  },
-  {
-    id: 8,
-    amount: 600000,
-    note: "Tiền điện nước tháng này",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(5),
-    createdAt: getDaysAgo(5),
-    updatedAt: getDaysAgo(5),
-    category: getCategoryById(5),
-  },
-  {
-    id: 9,
-    amount: 150000,
-    note: "Mua thuốc cảm tây",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(5),
-    createdAt: getDaysAgo(5),
-    updatedAt: getDaysAgo(5),
-    category: getCategoryById(6),
-  },
-  {
-    id: 10,
-    amount: 500000,
-    note: "Mua sách kỹ năng lập trình",
-    type: ETransactionType.EXPENSE,
-    transactionDate: getDaysAgo(6),
-    createdAt: getDaysAgo(6),
-    updatedAt: getDaysAgo(6),
-    category: getCategoryById(7),
-  },
-];
+export const INITIAL_MOCK_TRANSACTIONS: ITransaction[] = [];
 
 let inMemoryTransactions: ITransaction[] | null = null;
 

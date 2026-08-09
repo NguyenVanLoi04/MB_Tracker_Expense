@@ -26,7 +26,6 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const { data: apiResponse, isLoading, refetch: refetchTransactions } = useGetListTransaction();
   const { data: summaryResponse, refetch: refetchSummary } = useGetSummary();
-  console.log('summaryResponse', summaryResponse)
 
   const handleSuccess = (message: string) => {
     setTimeout(() => {

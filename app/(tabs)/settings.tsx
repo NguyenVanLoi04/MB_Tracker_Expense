@@ -38,17 +38,33 @@ interface SettingSection {
   items: SettingItem[];
 }
 
+import { useSettings } from "../../src/context/SettingsContext";
+import { DARK_COLORS } from "@/constants/theme";
+import { ECurrency, ELanguage } from "../../src/enums/settings";
+
 export default function SettingsScreen() {
   const router = useRouter();
   const { user } = useAppSelector((state) => state.auth);
 
+  const {
+    isDarkMode,
+    setIsDarkMode,
+    isNotificationEnabled,
+    setIsNotificationEnabled,
+    currency,
+    setCurrency,
+    language,
+    setLanguage,
+    t,
+    exportTransactionsToCSV,
+    clearAppCache,
+  } = useSettings();
+
+  const themeColors = isDarkMode ? DARK_COLORS : COLORS;
+
   const [isNameModalVisible, setIsNameModalVisible] = useState(false);
   const [newInputName, setNewInputName] = useState(user?.name || "");
-  const [isNotificationEnabled, setIsNotificationEnabled] = useState(true);
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const [currency, setCurrency] = useState("VND");
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
-  const [language, setLanguage] = useState("Tiếng Việt");
   const [isClearModalVisible, setIsClearModalVisible] = useState(false);
 
   const dispatch = useDispatch();
@@ -76,8 +92,8 @@ export default function SettingsScreen() {
       setIsNameModalVisible(false);
       Toast.show({
         type: "success",
-        text1: "Cập nhật thành công",
-        text2: `Tên hiển thị mới: ${trimmed}`,
+        text1: t("changeDisplayName"),
+        text2: `${t("changeDisplayName")}: ${trimmed}`,
       });
     } catch (e) {
       console.error("Failed to update name", e);
@@ -99,27 +115,34 @@ export default function SettingsScreen() {
       setIsClearModalVisible(false);
       Toast.show({
         type: "success",
-        text1: "Đã xóa toàn bộ dữ liệu",
-        text2: "Tất cả lịch sử thu chi đã được làm sạch",
+        text1: t("clearAllData"),
+        text2: "Đã làm sạch toàn bộ dữ liệu lịch sử",
       });
     } catch (e) {
       console.error("Failed to clear data", e);
-      Toast.show({
-        type: "error",
-        text1: "Lỗi",
-        text2: "Không thể xóa dữ liệu, vui lòng thử lại",
-      });
     }
+  };
+
+  const handleClearCache = async () => {
+    await clearAppCache();
+    Toast.show({
+      type: "success",
+      text1: t("clearCache"),
+    });
+  };
+
+  const handleExportData = async () => {
+    await exportTransactionsToCSV();
   };
 
   const sections: SettingSection[] = [
     {
-      title: "Tài khoản",
+      title: t("account"),
       items: [
         {
           icon: "edit-3",
-          title: "Đổi tên hiển thị",
-          color: COLORS.primaryDark,
+          title: t("changeDisplayName"),
+          color: themeColors.primaryDark,
           value: user?.name,
           onPress: () => {
             setNewInputName(user?.name || "");
@@ -128,27 +151,27 @@ export default function SettingsScreen() {
         },
         {
           icon: "bell",
-          title: "Thông báo",
-          color: COLORS.warning,
+          title: t("notifications"),
+          color: themeColors.warning,
           toggle: true,
           value: isNotificationEnabled,
           onValueChange: setIsNotificationEnabled,
         },
         {
           icon: "globe",
-          title: "Ngôn ngữ",
-          color: COLORS.info,
+          title: t("language"),
+          color: themeColors.info,
           value: language,
           onPress: () => setIsLanguageModalVisible(true),
         },
       ],
     },
     {
-      title: "Giao diện & Tùy chọn",
+      title: t("themeAndOptions"),
       items: [
         {
           icon: "moon",
-          title: "Chế độ tối",
+          title: t("darkMode"),
           color: "#8b5cf6",
           toggle: true,
           value: isDarkMode,
@@ -156,41 +179,32 @@ export default function SettingsScreen() {
         },
         {
           icon: "dollar-sign",
-          title: "Tiền tệ",
-          color: COLORS.success,
+          title: t("currency"),
+          color: themeColors.success,
           value: currency,
-          onPress: () => setCurrency(currency === "VND" ? "USD" : "VND"),
+          onPress: () => setCurrency(currency === ECurrency.VND ? ECurrency.USD : ECurrency.VND),
         },
       ],
     },
     {
-      title: "Quản lý dữ liệu",
+      title: t("dataManagement"),
       items: [
         {
           icon: "download",
-          title: "Xuất dữ liệu (CSV/PDF)",
-          color: COLORS.info,
-          onPress: () =>
-            Toast.show({
-              type: "info",
-              text1: "Xuất dữ liệu",
-              text2: "Tính năng xuất báo cáo đang được hoàn thiện",
-            }),
+          title: t("exportData"),
+          color: themeColors.info,
+          onPress: handleExportData,
         },
         {
           icon: "refresh-cw",
-          title: "Xóa bộ nhớ đệm",
-          color: COLORS.warning,
-          onPress: () =>
-            Toast.show({
-              type: "success",
-              text1: "Đã làm sạch bộ nhớ đệm",
-            }),
+          title: t("clearCache"),
+          color: themeColors.warning,
+          onPress: handleClearCache,
         },
         {
           icon: "trash-2",
-          title: "Xóa toàn bộ dữ liệu",
-          color: COLORS.danger,
+          title: t("clearAllData"),
+          color: themeColors.danger,
           onPress: () => setIsClearModalVisible(true),
         },
       ],
@@ -198,10 +212,10 @@ export default function SettingsScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]} edges={["top", "left", "right"]}>
       {/* Header Title */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Cài đặt</Text>
+      <View style={[styles.header, { backgroundColor: themeColors.background }]}>
+        <Text style={[styles.title, { color: themeColors.text }]}>{t("settings")}</Text>
       </View>
 
       <ScrollView
@@ -209,8 +223,8 @@ export default function SettingsScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         {/* Profile Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.avatarCircle}>
+        <View style={[styles.profileCard, { backgroundColor: themeColors.white, borderColor: themeColors.gray[200] }]}>
+          <View style={[styles.avatarCircle, { backgroundColor: themeColors.primaryDark }]}>
             <Text style={styles.avatarInitial}>
               {(user?.name || "L").charAt(0).toUpperCase()}
             </Text>
@@ -218,7 +232,7 @@ export default function SettingsScreen() {
 
           <View style={styles.profileInfo}>
             <View style={styles.nameRow}>
-              <Text style={styles.profileName}>
+              <Text style={[styles.profileName, { color: themeColors.text }]}>
                 {user?.name || "Nguyễn Văn Lợi"}
               </Text>
               <TouchableOpacity
@@ -227,11 +241,11 @@ export default function SettingsScreen() {
                   setIsNameModalVisible(true);
                 }}
               >
-                <Icon name="edit-2" size={16} color={COLORS.primaryDark} />
+                <Icon name="edit-2" size={16} color={themeColors.primaryDark} />
               </TouchableOpacity>
             </View>
-            <Text style={styles.profileEmail}>
-              Thành viên sử dụng trên thiết bị
+            <Text style={[styles.profileEmail, { color: themeColors.textSecondary }]}>
+              {language === ELanguage.ENGLISH ? "Local device account member" : "Thành viên sử dụng trên thiết bị"}
             </Text>
           </View>
         </View>
@@ -239,8 +253,8 @@ export default function SettingsScreen() {
         {/* Setting Section Groups */}
         {sections.map((section) => (
           <View key={section.title} style={styles.section}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            <View style={styles.cardGroup}>
+            <Text style={[styles.sectionTitle, { color: themeColors.gray[400] }]}>{section.title}</Text>
+            <View style={[styles.cardGroup, { backgroundColor: themeColors.white, borderColor: themeColors.gray[200] }]}>
               {section.items.map((item, index) => (
                 <View key={item.title}>
                   <TouchableOpacity
@@ -260,7 +274,7 @@ export default function SettingsScreen() {
                     <Text
                       style={[
                         styles.menuTitle,
-                        item.color === COLORS.danger && { color: COLORS.danger },
+                        { color: item.color === themeColors.danger ? themeColors.danger : themeColors.text }
                       ]}
                     >
                       {item.title}
@@ -270,25 +284,26 @@ export default function SettingsScreen() {
                       <Switch
                         value={Boolean(item.value)}
                         onValueChange={item.onValueChange}
-                        trackColor={{ true: COLORS.primary }}
+                        trackColor={{ true: themeColors.primary, false: themeColors.gray[300] }}
+                        thumbColor={item.value ? themeColors.white : themeColors.gray[400]}
                       />
                     ) : (
                       <View style={styles.menuRight}>
                         {item.value && (
-                          <Text style={styles.menuValue}>
+                          <Text style={[styles.menuValue, { color: themeColors.textSecondary }]}>
                             {String(item.value)}
                           </Text>
                         )}
                         <Icon
                           name="chevron-right"
                           size={18}
-                          color={COLORS.gray[400]}
+                          color={themeColors.gray[400]}
                         />
                       </View>
                     )}
                   </TouchableOpacity>
                   {index < section.items.length - 1 && (
-                    <View style={styles.divider} />
+                    <View style={[styles.divider, { backgroundColor: themeColors.gray[100] }]} />
                   )}
                 </View>
               ))}
@@ -299,15 +314,15 @@ export default function SettingsScreen() {
         {/* Change Account / Reset Name Button */}
         <View>
           <TouchableOpacity
-            style={styles.switchUserBtn}
+            style={[styles.switchUserBtn, { backgroundColor: themeColors.primaryLight }]}
             activeOpacity={0.8}
             onPress={handleSwitchUser}
           >
-            <Icon name="user-check" size={18} color={COLORS.primaryDark} />
-            <Text style={styles.switchUserBtnText}>Đổi sang tên khác</Text>
+            <Icon name="user-check" size={18} color={themeColors.primaryDark} />
+            <Text style={[styles.switchUserBtnText, { color: themeColors.primaryDark }]}>{t("changeToOtherName")}</Text>
           </TouchableOpacity>
 
-          <Text style={styles.versionText}>Expense Tracker • Phiên bản 2.0</Text>
+          <Text style={[styles.versionText, { color: themeColors.gray[400] }]}>{t("version")}</Text>
         </View>
       </ScrollView>
 
@@ -319,32 +334,32 @@ export default function SettingsScreen() {
         onRequestClose={() => setIsNameModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
+          <View style={[styles.modalContainer, { backgroundColor: themeColors.white }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Đổi Tên Hiển Thị</Text>
+              <Text style={[styles.modalTitle, { color: themeColors.text }]}>{t("changeDisplayName")}</Text>
               <TouchableOpacity
                 onPress={() => setIsNameModalVisible(false)}
               >
-                <Icon name="x" size={22} color={COLORS.text} />
+                <Icon name="x" size={22} color={themeColors.text} />
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.modalLabel}>Nhập tên mới của bạn:</Text>
+            <Text style={[styles.modalLabel, { color: themeColors.textSecondary }]}>{language === "English" ? "Enter your new name:" : "Nhập tên mới của bạn:"}</Text>
             <TextInput
-              style={styles.modalInput}
+              style={[styles.modalInput, { backgroundColor: themeColors.gray[50], color: themeColors.text, borderColor: themeColors.gray[200] }]}
               value={newInputName}
               onChangeText={setNewInputName}
-              placeholder="Nhập tên..."
-              placeholderTextColor={COLORS.gray[400]}
+              placeholder="Enter name..."
+              placeholderTextColor={themeColors.gray[400]}
               autoFocus
             />
 
             <TouchableOpacity
-              style={styles.saveNameBtn}
+              style={[styles.saveNameBtn, { backgroundColor: themeColors.primaryDark }]}
               activeOpacity={0.85}
               onPress={handleSaveNewName}
             >
-              <Text style={styles.saveNameBtnText}>Lưu thay đổi</Text>
+              <Text style={styles.saveNameBtnText}>{language === ELanguage.ENGLISH ? "Save changes" : "Lưu thay đổi"}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -358,35 +373,36 @@ export default function SettingsScreen() {
         onRequestClose={() => setIsLanguageModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
+          <View style={[styles.modalContainer, { backgroundColor: themeColors.white }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Chọn Ngôn ngữ</Text>
+              <Text style={[styles.modalTitle, { color: themeColors.text }]}>{t("language")}</Text>
               <TouchableOpacity
                 onPress={() => setIsLanguageModalVisible(false)}
               >
-                <Icon name="x" size={22} color={COLORS.text} />
+                <Icon name="x" size={22} color={themeColors.text} />
               </TouchableOpacity>
             </View>
 
-            {["Tiếng Việt", "English", "日本語", "Français"].map((lang) => (
+            {Object.values(ELanguage).map((lang) => (
               <TouchableOpacity
                 key={lang}
-                style={styles.langItem}
+                style={[styles.langItem, { borderBottomColor: themeColors.gray[100] }]}
                 onPress={() => {
-                  setLanguage(lang);
+                  setLanguage(lang as any);
                   setIsLanguageModalVisible(false);
                 }}
               >
                 <Text
                   style={[
                     styles.langText,
-                    language === lang && styles.langTextActive,
+                    { color: themeColors.text },
+                    language === lang && [styles.langTextActive, { color: themeColors.primaryDark }],
                   ]}
                 >
                   {lang}
                 </Text>
                 {language === lang && (
-                  <Icon name="check" size={18} color={COLORS.primary} />
+                  <Icon name="check" size={18} color={themeColors.primaryDark} />
                 )}
               </TouchableOpacity>
             ))}
@@ -402,31 +418,32 @@ export default function SettingsScreen() {
         onRequestClose={() => setIsClearModalVisible(false)}
       >
         <View style={styles.modalOverlayCenter}>
-          <View style={styles.alertCard}>
-            <View style={styles.alertIconBox}>
-              <Icon name="trash-2" size={28} color={COLORS.danger} />
+          <View style={[styles.alertCard, { backgroundColor: themeColors.white }]}>
+            <View style={[styles.alertIconBox, { backgroundColor: themeColors.danger + "15" }]}>
+              <Icon name="trash-2" size={28} color={themeColors.danger} />
             </View>
 
-            <Text style={styles.alertTitle}>Xóa Toàn Bộ Dữ Liệu?</Text>
-            <Text style={styles.alertDesc}>
-              Hành động này sẽ xóa sạch tất cả lịch sử giao dịch thu chi và khôi
-              phục ứng dụng về trạng thái ban đầu. Bạn có chắc chắn không?
+            <Text style={[styles.alertTitle, { color: themeColors.text }]}>{t("clearAllData")}?</Text>
+            <Text style={[styles.alertDesc, { color: themeColors.textSecondary }]}>
+              {language === ELanguage.ENGLISH 
+                ? "This action will clear all transaction history and reset the app to its original state. Are you sure?" 
+                : "Hành động này sẽ xóa sạch tất cả lịch sử giao dịch thu chi và khôi phục ứng dụng về trạng thái ban đầu. Bạn có chắc chắn không?"}
             </Text>
 
             <View style={styles.alertBtnRow}>
               <TouchableOpacity
-                style={styles.cancelAlertBtn}
+                style={[styles.cancelAlertBtn, { backgroundColor: themeColors.gray[100] }]}
                 onPress={() => setIsClearModalVisible(false)}
               >
-                <Text style={styles.cancelAlertBtnText}>Hủy bỏ</Text>
+                <Text style={[styles.cancelAlertBtnText, { color: themeColors.gray[600] }]}>{language === ELanguage.ENGLISH ? "Cancel" : "Hủy bỏ"}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.confirmClearBtn}
+                style={[styles.confirmClearBtn, { backgroundColor: themeColors.danger }]}
                 activeOpacity={0.85}
                 onPress={handleConfirmClearAllData}
               >
-                <Text style={styles.confirmClearBtnText}>Xóa tất cả</Text>
+                <Text style={styles.confirmClearBtnText}>{language === "English" ? "Clear all" : "Xóa tất cả"}</Text>
               </TouchableOpacity>
             </View>
           </View>

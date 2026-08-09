@@ -174,7 +174,6 @@ export const AddTransactionModal = ({
 
       onClose();
     } catch (error) {
-      console.log("Transaction creation failed:", error);
     }
   };
 

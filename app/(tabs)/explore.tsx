@@ -17,8 +17,13 @@ import { COLORS, RADIUS, SHADOWS, SPACING } from "../../src/constants/theme";
 import { ETransactionType } from "../../src/enums/transaction";
 import { useGetInfiniteTransactions } from "../../src/hooks/transaction/useGetInfiniteTransactions";
 import { Transaction } from "../../src/interfaces/transaction/interface";
+import { useSettings } from "../../src/context/SettingsContext";
+import { DARK_COLORS } from "../../src/constants/theme";
 
 export default function HistoryScreen() {
+  const { isDarkMode, language, t } = useSettings();
+  const themeColors = isDarkMode ? DARK_COLORS : COLORS;
+
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<"all" | ETransactionType>("all");
   const [selectedTransaction, setSelectedTransaction] =
@@ -76,30 +81,30 @@ export default function HistoryScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]} edges={["top", "left", "right"]}>
       {/* Top Title Bar */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Lịch sử Giao dịch</Text>
-        <Text style={styles.subtitle}>
-          Theo dõi & tra cứu các khoản thu chi
+      <View style={[styles.header, { backgroundColor: themeColors.background }]}>
+        <Text style={[styles.title, { color: themeColors.text }]}>{t("history")}</Text>
+        <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
+          {language === "English" ? "Track & lookup your transactions" : "Theo dõi & tra cứu các khoản thu chi"}
         </Text>
       </View>
 
       {/* Filter & Search Bar Area */}
       <View style={styles.searchFilterContainer}>
         {/* Search Bar */}
-        <View style={styles.searchBar}>
-          <Icon name="search" size={18} color={COLORS.gray[400]} />
+        <View style={[styles.searchBar, { backgroundColor: themeColors.white, borderColor: themeColors.gray[200] }]}>
+          <Icon name="search" size={18} color={themeColors.gray[400]} />
           <TextInput
-            style={styles.searchInput}
-            placeholder="Tìm kiếm giao dịch, ghi chú..."
-            placeholderTextColor={COLORS.gray[400]}
+            style={[styles.searchInput, { color: themeColors.text }]}
+            placeholder={t("searchPlaceholder")}
+            placeholderTextColor={themeColors.gray[400]}
             value={search}
             onChangeText={setSearch}
           />
           {search !== "" && (
             <TouchableOpacity onPress={() => setSearch("")}>
-              <Icon name="x-circle" size={18} color={COLORS.gray[400]} />
+              <Icon name="x-circle" size={18} color={themeColors.gray[400]} />
             </TouchableOpacity>
           )}
         </View>
@@ -107,9 +112,9 @@ export default function HistoryScreen() {
         {/* Filter Pills */}
         <View style={styles.filterPillsRow}>
           {[
-            { key: "all", label: "Tất cả" },
-            { key: ETransactionType.EXPENSE, label: "Khoản Chi" },
-            { key: ETransactionType.INCOME, label: "Khoản Thu" },
+            { key: "all", label: language === "English" ? "All" : "Tất cả" },
+            { key: ETransactionType.EXPENSE, label: t("expense") },
+            { key: ETransactionType.INCOME, label: t("income") },
           ].map((pill) => {
             const isActive = filterType === pill.key;
             return (
@@ -118,13 +123,15 @@ export default function HistoryScreen() {
                 activeOpacity={0.8}
                 style={[
                   styles.filterPill,
-                  isActive && styles.filterPillActive,
+                  { backgroundColor: themeColors.white, borderColor: themeColors.gray[200] },
+                  isActive && [styles.filterPillActive, { backgroundColor: themeColors.primaryDark, borderColor: themeColors.primaryDark }],
                 ]}
                 onPress={() => setFilterType(pill.key as any)}
               >
                 <Text
                   style={[
                     styles.filterPillText,
+                    { color: themeColors.gray[600] },
                     isActive && styles.filterPillTextActive,
                   ]}
                 >

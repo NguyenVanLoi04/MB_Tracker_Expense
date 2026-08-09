@@ -14,8 +14,13 @@ import { TransactionDetailModal } from "../../src/components/modals/TransactionD
 import { COLORS, SHADOWS } from "../../src/constants/theme";
 import { useDashboard } from "../../src/hooks/useDashboard";
 import { Transaction } from "../../src/interfaces/transaction/interface";
+import { useSettings } from "../../src/context/SettingsContext";
+import { DARK_COLORS } from "../../src/constants/theme";
 
 export default function DashboardScreen() {
+  const { isDarkMode, t } = useSettings();
+  const themeColors = isDarkMode ? DARK_COLORS : COLORS;
+
   const {
     summary,
     recentTransactions,
@@ -52,8 +57,8 @@ export default function DashboardScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]} edges={["top", "left", "right"]}>
+      <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
       <HomeHeader />
 
       <ScrollView

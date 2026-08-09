@@ -103,3 +103,55 @@ export const SHADOWS = {
     elevation: 8,
   },
 };
+
+export const DARK_COLORS = {
+  // Vibrant Modern Palette
+  primary: "#10b981",       // Vibrant Emerald
+  primaryDark: "#34d399",   // Soft Mint Accent for Dark mode
+  primaryLight: "#065f46",  // Dark Mint Tint
+  secondary: "#059669",     
+  accent: "#818cf8",        // Lighter Indigo Accent
+  accentLight: "#312e81",   // Dark Indigo Tint
+  
+  // Status Colors
+  success: "#34d399",
+  danger: "#fb7185",        // Lighter Rose
+  warning: "#fbbf24",
+  span: "#60a5fa",
+  info: "#60a5fa",
+
+  // Base Neutrals
+  white: "#1e293b",         // Cards in dark mode are Slate 800
+  black: "#ffffff",
+  transparent: "transparent",
+  
+  // Slate Gray Scale
+  gray: {
+    50: "#0f172a",          // Dark Background (Slate 900)
+    100: "#1e293b",         // Card Background
+    200: "#334155",         // Borders/Dividers
+    300: "#475569",
+    400: "#64748b",
+    500: "#94a3b8",
+    600: "#cbd5e1",
+    700: "#e2e8f0",
+    800: "#f1f5f9",
+    900: "#f8fafc",
+  },
+  
+  // Surface Colors
+  background: "#0f172a",    // Dark background (Slate 900)
+  card: "#1e293b",          // Dark card (Slate 800)
+  cardSubtle: "#0f172a",
+  text: "#f8fafc",          // White text (Slate 50)
+  textSecondary: "#cbd5e1",  // Slate 300
+  textLight: "#94a3b8",      // Slate 400
+  border: "#334155",        // Slate 700 border
+  
+  // Glassmorphism Overlays
+  glassWhite: "rgba(15, 23, 42, 0.85)",
+  glassDark: "rgba(255, 255, 255, 0.75)",
+  glassCard: "rgba(30, 41, 59, 0.65)",
+  glassBorder: "rgba(255, 255, 255, 0.1)",
+};
+

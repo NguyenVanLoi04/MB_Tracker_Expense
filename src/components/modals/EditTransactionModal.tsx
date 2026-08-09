@@ -97,7 +97,6 @@ export const EditTransactionModal = ({
       });
       onClose();
     } catch (error) {
-      console.log("Transaction update failed:", error);
     }
   };
 

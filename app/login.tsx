@@ -117,7 +117,7 @@ export default function LoginScreen() {
               </Text>
 
               {/* Feature Highlights Bar */}
-              <View style={styles.featuresRow}>
+              {/* <View style={styles.featuresRow}>
                 {APP_FEATURES.map((feat) => (
                   <View key={feat.title} style={styles.featureItem}>
                     <View style={styles.featureIconBg}>
@@ -127,7 +127,7 @@ export default function LoginScreen() {
                     <Text style={styles.featureDesc}>{feat.desc}</Text>
                   </View>
                 ))}
-              </View>
+              </View> */}
             </View>
 
             {/* Glassmorphic Form Container Card */}
