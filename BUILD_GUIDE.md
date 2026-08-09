@@ -48,6 +48,26 @@ git push origin main
 npx eas-cli@latest whoami
 ```
 
+### 🔑 Đăng xuất tài khoản Expo cũ:
+```bash
+npx expo logout
+```
+
+### 🔓 Đăng nhập tài khoản Expo mới:
+```bash
+npx expo login
+# Hoặc đăng nhập qua trình duyệt web:
+npx eas-cli@latest login
+```
+
+### 🔄 Khởi tạo/Liên kết lại dự án khi đổi tài khoản (Fix lỗi "Entity not authorized"):
+Nếu gặp lỗi không có quyền truy cập khi đổi tài khoản Expo mới:
+1. Mở file `app.json` -> Xóa thuộc tính `"projectId"` cũ ở phần `"extra.eas"`.
+2. Chạy lệnh sau để tạo và liên kết dự án với tài khoản mới:
+```bash
+npx eas-cli@latest project:init
+```
+
 ### 📁 Kiểm tra thông tin kết nối dự án:
 ```bash
 npx eas-cli@latest project:info
