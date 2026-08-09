@@ -59,8 +59,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "4704a271-5cb8-4200-9d4d-c9a38bec80fa"
+        "projectId": "c6a09a9a-365d-4e0c-a38a-a10d41d555da"
       }
-    }
+    },
+    "owner": "vanloine"
   }
 }
